@@ -5,6 +5,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- With `preview` on, `?fx=` picks effects (several are stacked) and `?fxpointer=` sets the pointer mode.
+
 ## [1.0.0]
 
 ### Added

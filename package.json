@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/jantursky/astro-ambient-fx.git"
   },
-  "homepage": "https://github.com/jantursky/astro-ambient-fx#readme",
+  "homepage": "https://astro-ambient-fx-docs.vercel.app",
   "bugs": "https://github.com/jantursky/astro-ambient-fx/issues",
   "keywords": [
     "astro",

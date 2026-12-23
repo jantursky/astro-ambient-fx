@@ -23,6 +23,9 @@ transitions. It's written in TypeScript, draws on a 2D canvas and has no runtime
   <img src="https://raw.githubusercontent.com/jantursky/astro-ambient-fx/main/.github/assets/hearts-light.png" alt="The same site on Valentine's Day with hearts rising">
 </picture>
 
+[Docs](https://astro-ambient-fx-docs.vercel.app) · [Demo](https://astro-ambient-fx.vercel.app) ·
+[npm](https://www.npmjs.com/package/astro-ambient-fx) · [Changelog](CHANGELOG.md)
+
 ## Install
 
 ```bash
@@ -126,8 +129,11 @@ export default defineAmbient({
 | `timezone` | visitor's | IANA name                                                |
 | `effects`  | none      | your own effects                                         |
 | `toggle`   | `true`    | on/off button; `false` hides it, `{ on, off }` labels it |
-| `preview`  | `false`   | allows `?fxdate=2027-02-14` for testing                  |
+| `preview`  | `false`   | allows the test parameters below in the URL              |
 | `zIndex`   | `50`      | stacking order of the canvas                             |
+
+With `preview: true` you can try things from the address bar. `?fxdate=2027-02-14` shows another day,
+`?fx=snow,fireworks` shows the named effects together and `?fxpointer=follow` changes the pointer mode.
 
 Per rule: `priority`, `stack`, `density`, `colors`, `size`, `speed`, `pointer`, `pointerRadius` (140),
 `pointerStrength` (1). For `burst` effects `density` sets how often explosions happen.
@@ -154,6 +160,90 @@ you. This library is mostly the calendar, with a small set of effects behind it.
 
 Astro 6 and 7. The browser tests run in Chromium, Firefox and WebKit with Playwright. It hasn't been tried on a
 real phone yet.
+
+<!-- PROJECTS:START -->
+
+## Other Projects & Products
+
+<table align="center">
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://github.com/jantursky/" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/github-dark.svg">
+          <img src="https://apptiary.com/projects/icons/github-light.svg" alt="GitHub Profile" width="48" height="48">
+        </picture>
+        <br><b>GitHub Profile</b>
+      </a>
+      <br><sub>Open-source repositories &amp; code</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://podcasttotranscript.com/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=podcast-to-transcript" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/podcasttotranscript-dark.svg">
+          <img src="https://apptiary.com/projects/icons/podcasttotranscript-light.svg" alt="Podcast To Transcript" width="48" height="48">
+        </picture>
+        <br><b>Podcast To Transcript</b>
+      </a>
+      <br><sub>Podcast transcripts, summaries &amp; chapters</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://loupekit.com/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=loupekit" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/loupekit-light.svg">
+          <img src="https://apptiary.com/projects/icons/loupekit-light.svg" alt="LoupeKit" width="48" height="48">
+        </picture>
+        <br><b>LoupeKit</b>
+      </a>
+      <br><sub>Tech stack, design tokens, AI code checker</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://textarray.com/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=textarray" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/textarray-light.svg">
+          <img src="https://apptiary.com/projects/icons/textarray-light.svg" alt="TextArray" width="48" height="48">
+        </picture>
+        <br><b>TextArray</b>
+      </a>
+      <br><sub>Online text transformation tool</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://addonhive.com/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=addonhive" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/addonhive-dark-v3.svg">
+          <img src="https://apptiary.com/projects/icons/addonhive-light-v3.svg" alt="AddonHive" width="48" height="48">
+        </picture>
+        <br><b>AddonHive</b>
+      </a>
+      <br><sub>Addons &amp; integrations hub</sub>
+    </td>
+    <td align="center" valign="top" width="33%">
+      <a href="https://apptiary.com/mobile/games/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=mobile-games-and-apps" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/stores-dark-v2.svg">
+          <img src="https://apptiary.com/projects/icons/stores-light-v2.svg" alt="Mobile Games &amp; Apps" width="48" height="48">
+        </picture>
+        <br><b>Mobile Games &amp; Apps</b>
+      </a>
+      <br><sub>Android &amp; iOS Applications</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="33%">
+      <a href="https://jantursky.com/?utm_source=astro-ambient-fx&amp;utm_medium=readme&amp;utm_campaign=other-projects&amp;utm_content=and-more" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://apptiary.com/projects/icons/more-dark.svg">
+          <img src="https://apptiary.com/projects/icons/more-light.svg" alt="And more" width="48" height="48">
+        </picture>
+        <br><b>And more</b>
+      </a>
+      <br><sub>More projects, writing &amp; contact</sub>
+    </td>
+  </tr>
+</table>
+<!-- PROJECTS:END -->
 
 ## License
 

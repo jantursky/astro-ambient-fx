@@ -43,13 +43,13 @@ export interface AmbientConfig<Custom extends string = string> {
   effects?: Record<Custom, Effect>
   /** On/off button; `false` hides it. */
   toggle?: boolean | ToggleLabels
-  /** Allow `?fxdate=2027-02-14` in the URL. Default false. */
+  /** Allow `?fxdate=`, `?fx=` and `?fxpointer=` in the URL. Default false. */
   preview?: boolean
   /** Default 50. */
   zIndex?: number
 }
 
-const POINTER_MODES: readonly PointerMode[] = ['none', 'repel', 'attract', 'follow']
+export const POINTER_MODES: readonly PointerMode[] = ['none', 'repel', 'attract', 'follow']
 
 export class AmbientConfigError extends Error {
   constructor(message: string) {

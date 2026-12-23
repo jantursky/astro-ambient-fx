@@ -1,51 +1,104 @@
 ---
+import { effects as builtIn } from 'astro-ambient-fx'
 import Layout from '../layouts/Layout.astro'
 
 const year = [
-  { effect: 'Snow', when: 'Dec 1 to Jan 6', date: '2026-12-10', hint: 'repel' },
-  { effect: 'Snow and fireworks', when: "New Year's Eve", date: '2026-12-31', hint: 'stacked' },
-  { effect: 'Blizzard', when: 'Jan 7 to 31', date: '2027-01-15', hint: 'repel' },
-  { effect: 'Hearts', when: 'Feb 10 to 15', date: '2027-02-14', hint: 'follow' },
-  { effect: 'Rain', when: 'early March, mid November', date: '2027-03-05', hint: '' },
+  { effect: 'Snow', when: 'Dec 1 – Jan 6', date: '2026-12-10', hint: 'repel' },
+  { effect: 'Snow and fireworks', when: 'Dec 31', date: '2026-12-31', hint: 'stacked' },
+  { effect: 'Blizzard', when: 'Jan 7 – 31', date: '2027-01-15', hint: 'repel' },
+  { effect: 'Hearts', when: 'Feb 10 – 15', date: '2027-02-14', hint: 'follow' },
+  { effect: 'Rain', when: 'Mar 1 – 10', date: '2027-03-05', hint: '' },
   { effect: 'Balloons', when: 'Mar 15', date: '2027-03-15', hint: 'repel' },
-  { effect: 'Easter', when: 'Good Friday to Easter Monday', date: '2027-03-28', hint: '' },
-  { effect: 'Petals', when: 'Apr 10 to May 15', date: '2027-04-20', hint: 'repel' },
-  { effect: 'Confetti', when: 'May 12, 2027 only', date: '2027-05-12', hint: '' },
-  { effect: 'Bubbles', when: 'May 20 to Jun 10', date: '2027-06-01', hint: 'repel' },
-  { effect: 'Lanterns (custom)', when: 'Jun 15 to 20', date: '2027-06-17', hint: '' },
-  { effect: 'Fireflies', when: 'Jun 21 to Aug 15', date: '2027-07-10', hint: 'attract' },
-  { effect: 'Stars', when: 'Aug 16 to Sep 10', date: '2027-08-20', hint: '' },
-  { effect: 'Leaves', when: 'autumn, two ranges', date: '2027-10-05', hint: '' },
-  { effect: 'Halloween', when: 'Oct 25 to 31', date: '2027-10-31', hint: 'repel' },
+  { effect: 'Easter', when: 'Good Fri – Easter Mon', date: '2027-03-28', hint: '' },
+  { effect: 'Petals', when: 'Apr 10 – May 15', date: '2027-04-20', hint: 'repel' },
+  { effect: 'Confetti', when: 'May 12, 2027', date: '2027-05-12', hint: 'once' },
+  { effect: 'Bubbles', when: 'May 20 – Jun 10', date: '2027-06-01', hint: 'repel' },
+  { effect: 'Lanterns, a custom effect', when: 'Jun 15 – 20', date: '2027-06-17', hint: '' },
+  { effect: 'Fireflies', when: 'Jun 21 – Aug 15', date: '2027-07-10', hint: 'attract' },
+  { effect: 'Stars', when: 'Aug 16 – Sep 10', date: '2027-08-20', hint: '' },
+  { effect: 'Leaves', when: 'Sep 22 – Nov 9', date: '2027-10-05', hint: '' },
+  { effect: 'Halloween', when: 'Oct 25 – 31', date: '2027-10-31', hint: 'repel' },
+  { effect: 'Rain, late autumn', when: 'Nov 10 – 20', date: '2027-11-15', hint: '' },
 ]
+
+const effects = [...Object.keys(builtIn), 'lanterns']
 ---
 
 <Layout title="astro-ambient-fx example">
   <header>
     <h1>A year of effects</h1>
     <p>This page shows whatever the calendar says today. Pick a date to preview another one.</p>
-    <p><button type="button" id="hello">A button under the canvas</button> <output id="clicks">0</output></p>
   </header>
-  <ul class="calendar">
+  <form class="playground" id="playground" aria-label="Try the effects">
+    <fieldset>
+      <legend>Effects, pick several to stack them</legend>
+      {effects.map((name) => (
+        <label><input type="checkbox" name="fx" value={name} /> {name}</label>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>Mouse and touch</legend>
+      {['calendar', 'none', 'repel', 'attract', 'follow'].map((mode) => (
+        <label><input type="radio" name="fxpointer" value={mode === 'calendar' ? '' : mode} checked={mode === 'calendar'} /> {mode === 'calendar' ? 'from calendar' : mode}</label>
+      ))}
+    </fieldset>
+    <p><button type="reset">Back to today</button> <output id="showing" aria-live="polite"></output></p>
+  </form>
+  <h2>The calendar</h2>
+  <ol class="calendar">
     {
       year.map((entry) => (
         <li>
           <a href={`/?fxdate=${entry.date}`}>
+            <span class="date">{entry.when}</span>
             <strong>{entry.effect}</strong>
-            <span>{entry.when}</span>
-            {entry.hint && <em>{entry.hint}</em>}
+            {entry.hint && <span class="hint">{entry.hint}</span>}
           </a>
         </li>
       ))
     }
-  </ul>
+  </ol>
 </Layout>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    const output = document.querySelector('#clicks')
-    document.querySelector('#hello')?.addEventListener('click', () => {
-      if (output) output.textContent = String(Number(output.textContent) + 1)
-    })
+  import { navigate } from 'astro:transitions/client'
+
+  const form = () => document.querySelector<HTMLFormElement>('#playground')
+
+  /** Ticks the boxes to match the address and says what is on. */
+  function sync() {
+    const params = new URLSearchParams(location.search)
+    const chosen = params.get('fx')?.split(',') ?? []
+    for (const input of form()?.querySelectorAll('input') ?? []) {
+      input.checked = input.name === 'fx' ? chosen.includes(input.value) : input.value === (params.get('fxpointer') ?? '')
+    }
+    const showing = document.querySelector('ambient-fx')?.getAttribute('data-effects')
+    const output = document.querySelector('#showing')
+    if (output) output.textContent = showing ? `Showing: ${showing.replaceAll(' ', ' + ')}` : 'Nothing is showing'
+  }
+
+  /** The component reads the address again after every navigation. */
+  function show(query: string) {
+    void navigate(`/${query}`, { history: 'replace' })
+  }
+
+  document.addEventListener('change', (event) => {
+    const current = form()
+    if (!current?.contains(event.target as Node)) return
+    const data = new FormData(current)
+    const params = new URLSearchParams(location.search)
+    const fx = data.getAll('fx').join(',')
+    const pointer = String(data.get('fxpointer') ?? '')
+    if (fx) params.set('fx', fx)
+    else params.delete('fx')
+    if (pointer) params.set('fxpointer', pointer)
+    else params.delete('fxpointer')
+    show(params.size ? `?${params.toString().replaceAll('%2C', ',')}` : '')
   })
+  document.addEventListener('reset', (event) => {
+    event.preventDefault()
+    show('')
+  })
+  // After the component has handled the same event.
+  document.addEventListener('astro:page-load', () => requestAnimationFrame(sync))
 </script>

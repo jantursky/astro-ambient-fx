@@ -32,7 +32,8 @@ weight 700 at line height 0.95.
 
 ## Buttons
 
-Surface fill, 5px radius, yellow ring, bold text. On hover fill and text swap.
+Surface fill, 5px radius, semibold text. On hover fill and text swap. Only the main action of a view gets the
+yellow ring; navigation is plain text.
 
 ## Do
 

@@ -8,6 +8,9 @@ updates:
       # typescript-eslint does not support TypeScript 6.1+ yet.
       - dependency-name: typescript
         versions: ['>=6.1']
+      # The types follow the Node version the project runs on.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       tooling:
         patterns: ['*']

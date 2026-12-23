@@ -2,6 +2,7 @@ import type { AmbientConfig, Rule, ToggleLabels } from './config.js'
 import { dayIn, parseDate, type Day } from './dates.js'
 import { effects } from './effects/index.js'
 import type { Effect } from './effects/types.js'
+import { previewRules } from './preview.js'
 import { createRenderer } from './renderer.js'
 import { selectRules } from './schedule.js'
 
@@ -98,7 +99,11 @@ export function mountAmbient(config: AmbientConfig): void {
     }
 
     private refresh(): void {
-      const rules = matchMedia('(prefers-reduced-motion: reduce)').matches ? [] : selectRules(config, today(config))
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+      let rules = still ? [] : selectRules(config, today(config))
+      if (!still && config.preview) {
+        rules = previewRules(config, rules, new URLSearchParams(location.search), new Set(Object.keys(catalog)))
+      }
       const next = rules.length ? JSON.stringify([this.off, rules]) : ''
       // Astro may replace the children of the element during a page swap.
       if (next === this.shown && (next === '' || this.childElementCount > 0)) return

@@ -64,8 +64,8 @@ test('shows nothing outside all rules', async ({ page }) => {
 test('lets clicks through the canvas', async ({ page }) => {
   await page.goto('/?fxdate=2026-12-10')
   await expect(canvas(page)).toBeVisible()
-  await page.locator('#hello').click()
-  await expect(page.locator('#clicks')).toHaveText('1')
+  await page.getByRole('link', { name: 'How it works', exact: true }).click()
+  await expect(page).toHaveURL(/about/)
 })
 
 test('turns effects off and remembers it', async ({ page }) => {
@@ -147,4 +147,20 @@ test('stays drawn while the window is resized', async ({ page }) => {
   })
   await page.setViewportSize({ width: 700, height: 500 })
   await expect(canvas(page)).toHaveAttribute('data-seen', 'true')
+})
+
+test('plays with effects, stacking and the pointer mode', async ({ page }) => {
+  await page.goto('/?fxdate=2027-02-01')
+  const host = page.locator('ambient-fx')
+  await page.getByRole('checkbox', { name: 'snow' }).check()
+  await expect(host).toHaveAttribute('data-effects', 'snow')
+  await page.getByRole('checkbox', { name: 'hearts' }).check()
+  await expect(host).toHaveAttribute('data-effects', 'snow hearts')
+  await page.getByRole('radio', { name: 'follow' }).check()
+  await expect(page).toHaveURL(/fx=snow,hearts.*fxpointer=follow|fxpointer=follow.*fx=snow,hearts/)
+  await expect(canvas(page)).toHaveCount(1)
+  await expect(page.getByRole('status').filter({ hasText: 'Showing: snow + hearts' })).toBeVisible()
+  await page.getByRole('button', { name: 'Back to today' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('checkbox', { name: 'snow' })).not.toBeChecked()
 })

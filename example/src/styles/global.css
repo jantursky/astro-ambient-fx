@@ -11,6 +11,8 @@ body {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-2) var(--space-2) 0;
@@ -45,21 +47,35 @@ nav a.brand:hover {
   box-shadow: none;
 }
 
-nav a,
+nav a {
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-color: transparent;
+}
+
+nav a:hover {
+  text-decoration-color: var(--yellow);
+}
+
 button,
 ambient-fx button {
-  padding: 8px 24px;
+  padding: 8px 20px;
   border: 0;
   border-radius: var(--radius-button);
   background: var(--surface);
   color: var(--text);
-  box-shadow: var(--ring);
-  font: 700 16px/1.4 var(--font);
-  text-decoration: none;
+  font: 600 16px/1.4 var(--font);
   cursor: pointer;
 }
 
-nav a:hover,
+/* The ring marks the one action of the playground. */
+button[type='reset'] {
+  box-shadow: var(--ring);
+}
+
 button:hover,
 ambient-fx button:hover {
   background: var(--text);
@@ -71,53 +87,121 @@ ambient-fx button:hover {
   outline-offset: 3px;
 }
 
-.calendar {
+.playground {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: var(--space-2);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--space-3);
+  font-size: 16px;
 }
 
-.calendar a {
+.playground fieldset {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.playground legend {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+
+.playground label {
+  position: relative;
+  padding: 4px 12px;
+  border-radius: var(--radius-tag);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.playground label::first-letter {
+  text-transform: uppercase;
+}
+
+/* The whole chip is the control; the input stays clickable and focusable. */
+.playground input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  padding: var(--space-2);
-  border-radius: var(--radius-card);
-  background: var(--yellow);
-  color: var(--ink);
-  text-decoration: none;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.calendar li:nth-child(3n + 2) a {
-  background: var(--violet);
-  color: var(--paper);
+.playground label:has(:checked) {
+  background: var(--text);
+  color: var(--canvas);
 }
 
-.calendar li:nth-child(3n) a {
-  background: var(--coral);
+.playground label:has(:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
 }
 
-.calendar a:hover {
-  box-shadow: var(--ring);
-  rotate: -2deg;
+.playground p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
 }
 
-.calendar strong {
-  font-size: 1.6rem;
+h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 2rem;
   line-height: 1.1;
 }
 
-.calendar em {
-  margin-top: auto;
-  padding: 2px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--paper);
+/* The year as a list, with the date as a sticker. */
+.calendar {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 360px;
+  column-gap: var(--space-4);
+}
+
+.calendar li {
+  break-inside: avoid;
+}
+
+.calendar a {
+  display: grid;
+  grid-template-columns: 156px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  text-decoration: none;
+}
+
+.calendar .date {
+  justify-self: start;
+  padding: 4px 8px;
+  border-radius: var(--radius-button);
+  background: var(--yellow);
   color: var(--ink);
-  font-style: normal;
-  font-size: 15px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  rotate: -3deg;
+}
+
+.calendar li:nth-child(even) .date {
+  rotate: 2deg;
+}
+
+.calendar strong {
+  font-weight: 600;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 4px;
+}
+
+.calendar a:hover strong {
+  text-decoration-color: var(--violet);
+}
+
+.calendar .hint {
+  color: var(--text-muted);
+  font-size: 14px;
 }

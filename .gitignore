@@ -8,3 +8,4 @@ playwright-report/
 .vercel/
 *.tgz
 .DS_Store
+docs/docs/_generated/
