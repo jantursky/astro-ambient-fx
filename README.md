@@ -87,6 +87,21 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
 </body>
 ```
 
+### Set up with a prompt
+
+Copy this prompt into your coding assistant and replace the two lines in brackets with your own dates and timezone.
+
+```text
+Add seasonal effects to this Astro site with the astro-ambient-fx package.
+
+1. Install it with the package manager this project already uses, then read node_modules/astro-ambient-fx/README.md. Use only the options documented there.
+2. Add the integration to the Astro config, create ambient.config.ts and put <Ambient /> once in the main layout.
+3. My calendar: [e.g. snow in December, hearts around 14 February, our birthday on 05-12]
+4. My timezone: [e.g. Europe/Bratislava]
+5. Keep the existing design and code style. Check that the effects do not cover content or block clicks.
+6. Run the build. Then set preview: true and list the ?fxdate= links that show each rule, so I can check them.
+```
+
 ## Dates
 
 - `"MM-DD"` repeats every year, `"YYYY-MM-DD"` applies once.

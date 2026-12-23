@@ -1,6 +1,10 @@
 ---
 import { Code } from 'astro:components'
+import readme from '../../../README.md?raw'
 import Layout from '../layouts/Layout.astro'
+
+// Read from the README, so the page cannot drift from it.
+const prompt = /```text\n([\s\S]*?)```/.exec(readme)?.[1]?.trimEnd() ?? ''
 
 const steps = [
   {
@@ -65,6 +69,15 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
     date is read in your browser, so a static build never goes stale.
   </p>
   <p>Move between the two pages: the particles keep going across the view transition.</p>
+  <section class="steps">
+    <h2>Set up with a prompt</h2>
+    <p>
+      Copy it into your coding assistant and replace the two lines in brackets with your own dates and timezone. Or
+      follow the steps below by hand.
+    </p>
+    <Code code={prompt} lang="text" theme="github-dark" wrap />
+    <p><button type="button" id="copy-prompt">Copy prompt</button></p>
+  </section>
   <ol class="steps">
     {
       steps.map((step) => (
@@ -80,3 +93,26 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
     All settings are in the <a href="https://astro-ambient-fx-docs.vercel.app/configuration">configuration docs</a>.
   </p>
 </Layout>
+
+<script>
+  // Delegated, so it still works after a view transition brings the page back.
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('#copy-prompt')
+    const prompt = button?.closest('section')?.querySelector('pre')
+    if (!button || !prompt) return
+    const say = (text: string) => {
+      button.textContent = text
+      window.setTimeout(() => {
+        button.textContent = 'Copy prompt'
+      }, 2000)
+    }
+    navigator.clipboard.writeText(prompt.textContent).then(
+      () => {
+        say('Copied')
+      },
+      () => {
+        say('Copying is blocked')
+      },
+    )
+  })
+</script>

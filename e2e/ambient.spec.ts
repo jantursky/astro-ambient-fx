@@ -227,6 +227,17 @@ test('copies the rule for what is on', async ({ page, browserName }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("effect: 'hearts'")
 })
 
+test('copies the setup prompt', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/about/')
+  await page.getByRole('button', { name: 'Copy prompt' }).click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toContain('node_modules/astro-ambient-fx/README.md')
+  expect(copied).toContain('My timezone:')
+})
+
 test('keeps the effects inside the stage', async ({ page }) => {
   await page.goto('/?fxdate=2026-12-10')
   const stage = await page.locator('.stage').boundingBox()

@@ -14,3 +14,12 @@ describe('README "How it works"', () => {
     for (const snippet of snippets) expect(source).toContain(flat(snippet))
   })
 })
+
+describe('setup prompt', () => {
+  const prompt = (file: string) => /```text\n([\s\S]*?)```/.exec(read(file))?.[1]
+
+  it('is the same in the README and the docs', () => {
+    expect(prompt('README.md')).toContain('astro-ambient-fx')
+    expect(prompt('docs/docs/getting-started.mdx')).toBe(prompt('README.md'))
+  })
+})
