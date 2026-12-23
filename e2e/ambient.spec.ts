@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import { effects } from '../src/effects/index.js'
+
 const canvas = (page: Page) => page.locator('ambient-fx canvas')
 
 /** Number of non-transparent pixels on the canvas. */
@@ -53,6 +55,23 @@ for (const [effect, date] of Object.entries(dates)) {
     await expect.poll(() => snapshot(page)).not.toBe(before)
   })
 }
+
+for (const [effect, { styles }] of Object.entries(effects)) {
+  test(`draws every style of ${effect}`, async ({ page }) => {
+    for (const style of Object.keys(styles ?? {})) {
+      await page.goto(`/?fxdate=2027-02-01&fx=${effect}&fxstyle=${style}`)
+      await expect.poll(() => painted(page), style).toBeGreaterThan(20)
+    }
+  })
+}
+
+test('picks a style from the playground', async ({ page }) => {
+  await page.goto('/?fxdate=2027-02-01')
+  await page.getByRole('combobox', { name: 'Style' }).selectOption('snow:crystals')
+  await expect(page).toHaveURL(/fxstyle=crystals/)
+  await expect(page.locator('ambient-fx')).toHaveAttribute('data-effects', 'snow')
+  await expect.poll(() => painted(page)).toBeGreaterThan(50)
+})
 
 test('shows nothing outside all rules', async ({ page }) => {
   await page.goto('/?fxdate=2027-02-01')
@@ -163,4 +182,38 @@ test('plays with effects, stacking and the pointer mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Back to today' }).click()
   await expect(page).toHaveURL(/\/$/)
   await expect(page.getByRole('checkbox', { name: 'snow' })).not.toBeChecked()
+})
+
+test('changes the colours from the playground', async ({ page }) => {
+  await page.goto('/?fxdate=2027-02-14')
+  await page.getByRole('combobox', { name: 'Palette' }).selectOption('mono')
+  await expect(page).toHaveURL(/fxpalette=mono/)
+  await page.getByRole('slider', { name: 'Colour intensity' }).fill('0')
+  await page.getByRole('slider', { name: 'Alpha' }).fill('0.5')
+  await expect(page).toHaveURL(/fxopacity=0.5/)
+  // Grey hearts, half transparent: no pixel is coloured or opaque.
+  await expect
+    .poll(() =>
+      canvas(page).evaluate((element: HTMLCanvasElement) => {
+        const data = element.getContext('2d')?.getImageData(0, 0, element.width, element.height).data ?? []
+        let worst = 0
+        let alpha = 0
+        for (let i = 0; i < data.length; i += 4) {
+          if ((data[i + 3] ?? 0) < 60) continue
+          worst = Math.max(worst, Math.abs((data[i] ?? 0) - (data[i + 1] ?? 0)))
+          alpha = Math.max(alpha, data[i + 3] ?? 0)
+        }
+        return alpha > 0 && worst < 12 && alpha < 250
+      }),
+    )
+    .toBe(true)
+})
+
+test('makes an effect stronger from the playground', async ({ page }) => {
+  await page.goto('/?fxdate=2027-02-14')
+  await expect.poll(() => painted(page)).toBeGreaterThan(50)
+  const before = await painted(page)
+  await page.getByRole('slider', { name: 'Amount of particles' }).fill('3')
+  await expect(page).toHaveURL(/fxdensity=3/)
+  await expect.poll(() => painted(page)).toBeGreaterThan(before * 1.8)
 })

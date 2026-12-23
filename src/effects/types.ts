@@ -15,6 +15,8 @@ export interface DrawInfo {
   variant: number
 }
 
+export type EffectStyle = Partial<Omit<Effect, 'motion' | 'styles'>>
+
 export interface Effect {
   motion: Motion
   /** Particles on a 1280x720 screen. For `burst`, sparks per explosion. */
@@ -36,6 +38,8 @@ export interface Effect {
   opacity?: Range
   /** Draws one particle centred on (0, 0). */
   draw: (ctx: CanvasRenderingContext2D, info: DrawInfo) => void
+  /** Other looks, picked by `style` in a rule. Each one overrides parts of the effect. */
+  styles?: Readonly<Record<string, EffectStyle>>
 }
 
 /** Identity helper that types a custom effect. */

@@ -10,7 +10,7 @@ title: Configuration
 | `timezone` | visitor's | IANA name                                                      |
 | `effects`  | none      | your own effects                                               |
 | `toggle`   | `true`    | on/off button, `false` hides it, `{ on, off }` sets the labels |
-| `preview`  | `false`   | allows `?fxdate=`, `?fx=` and `?fxpointer=`                    |
+| `preview`  | `false`   | allows `?fxdate=`, `?fx=` and the other `?fx…` parameters      |
 | `zIndex`   | `50`      | stacking order of the canvas                                   |
 
 ## Rule settings
@@ -19,11 +19,25 @@ title: Configuration
 | ------------------------- | --------------- | ---------------------------------------------------------------------- |
 | `priority`                | `0`             | higher wins                                                            |
 | `stack`                   | `false`         | shown together with the winner                                         |
+| `style`                   | original        | another look, see [Effects](/effects)                                  |
 | `pointer`                 | `'none'`        | `repel`, `attract` or `follow`                                         |
 | `pointerRadius`           | `140`           | reach in pixels                                                        |
 | `pointerStrength`         | `1`             | force multiplier                                                       |
 | `density`                 | `1`             | particle count multiplier; for `burst` effects, how often they explode |
 | `colors`, `size`, `speed` | from the effect | override the look                                                      |
+
+## Colours
+
+```ts
+{ effect: 'confetti', on: '05-12', palette: 'gold', intensity: 1.3, opacity: 0.8 }
+```
+
+`palette` is one of `pastel`, `neon`, `warm`, `cool`, `gold` or `mono`, and `colors` wins over it. `intensity`
+sets the saturation from 0 (grey) to 2 and works on hex colours. `opacity` is the alpha from 0 to 1. Emoji
+effects take `opacity` but keep their own colours. With `preview` on, `?fxpalette=`, `?fxintensity=` and
+`?fxopacity=` try them out.
+
+How strong an effect is, meaning how many particles it has, is set by `density` (`?fxdensity=` in preview).
 
 ## Pointer modes
 

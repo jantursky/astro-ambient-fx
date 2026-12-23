@@ -159,6 +159,9 @@ describe('validation', () => {
     [{ effect: 'snow', on: '01-01', density: -1 }, /"density" must be a number of at least 0/],
     [{ effect: 'snow', on: '01-01', density: NaN }, /"density" must be a number/],
     [{ effect: 'snow', on: '01-01', pointerRadius: 0 }, /"pointerRadius" must be/],
+    [{ effect: 'snow', on: '01-01', opacity: 2 }, /"opacity" must be a number of at least 0 and at most 1/],
+    [{ effect: 'snow', on: '01-01', intensity: -1 }, /"intensity" must be/],
+    [{ effect: 'snow', on: '01-01', palette: 'mud' }, /unknown palette "mud"/],
   ])('rejects %j', (rule, message) => {
     expect(() => defineAmbient({ rules: [rule as never] })).toThrow(message)
   })

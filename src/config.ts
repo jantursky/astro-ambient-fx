@@ -1,5 +1,7 @@
+import { palettes, type PaletteName } from './colors.js'
 import { aroundEaster, inRange, parseDate, type DateSpec, type Day } from './dates.js'
 import { effects, type BuiltInEffect } from './effects/index.js'
+import { hasStyle } from './effects/style.js'
 import type { Effect, Range } from './effects/types.js'
 
 export type PointerMode = 'none' | 'repel' | 'attract' | 'follow'
@@ -9,6 +11,8 @@ export interface RuleSettings {
   priority?: number
   /** Show together with the winning rule. */
   stack?: boolean
+  /** Another look of the effect, a key of its `styles`. */
+  style?: string
   pointer?: PointerMode
   /** Reach of the pointer in pixels. Default 140. */
   pointerRadius?: number
@@ -16,7 +20,14 @@ export interface RuleSettings {
   pointerStrength?: number
   /** Multiplier of the particle count. Default 1. */
   density?: number
+  /** Own colours; they win over `palette`. */
   colors?: readonly string[]
+  /** A ready-made set of colours. */
+  palette?: PaletteName
+  /** Saturation of the colours: 0 is grey, 1 (default) as they are, up to 2. */
+  intensity?: number
+  /** Alpha of the particles from 0 to 1. Default 1. */
+  opacity?: number
   size?: Range
   speed?: Range
 }
@@ -105,9 +116,10 @@ export function compileWhen(rule: Rule, where: string): (today: Day) => boolean 
   return (today) => compiled.some(([from, to]) => inRange(today, from, to))
 }
 
-function checkNumber(value: number | undefined, min: number, what: string): void {
-  if (value !== undefined && !(Number.isFinite(value) && value >= min)) {
-    throw new AmbientConfigError(`${what} must be a number of at least ${min}`)
+function checkNumber(value: number | undefined, min: number, what: string, max = Infinity): void {
+  if (value !== undefined && !(Number.isFinite(value) && value >= min && value <= max)) {
+    const limit = max === Infinity ? '' : ` and at most ${max}`
+    throw new AmbientConfigError(`${what} must be a number of at least ${min}${limit}`)
   }
 }
 
@@ -121,16 +133,26 @@ function validate(config: AmbientConfig): void {
       throw new AmbientConfigError(`unknown timezone ${JSON.stringify(config.timezone)}`)
     }
   }
-  const known = new Set([...Object.keys(effects), ...Object.keys(config.effects ?? {})])
+  const catalog: Record<string, Effect> = { ...effects, ...config.effects }
   config.rules.forEach((rule, index) => {
     const where = `rules[${index}] (${rule.effect})`
-    if (!known.has(rule.effect)) throw new AmbientConfigError(`${where}: unknown effect "${rule.effect}"`)
+    const effect = Object.hasOwn(catalog, rule.effect) ? catalog[rule.effect] : undefined
+    if (!effect) throw new AmbientConfigError(`${where}: unknown effect "${rule.effect}"`)
+    if (rule.style !== undefined && !hasStyle(effect, rule.style)) {
+      const names = Object.keys(effect.styles ?? {}).join(', ') || 'none'
+      throw new AmbientConfigError(`${where}: unknown style "${rule.style}", this effect has: ${names}`)
+    }
     if (rule.pointer !== undefined && !POINTER_MODES.includes(rule.pointer)) {
       throw new AmbientConfigError(`${where}: unknown pointer mode "${rule.pointer}"`)
     }
     checkNumber(rule.density, 0, `${where}: "density"`)
     checkNumber(rule.pointerRadius, 1, `${where}: "pointerRadius"`)
     checkNumber(rule.pointerStrength, 0, `${where}: "pointerStrength"`)
+    checkNumber(rule.intensity, 0, `${where}: "intensity"`, 2)
+    checkNumber(rule.opacity, 0, `${where}: "opacity"`, 1)
+    if (rule.palette !== undefined && !(rule.palette in palettes)) {
+      throw new AmbientConfigError(`${where}: unknown palette "${rule.palette}"`)
+    }
     compileWhen(rule, where)
   })
 }

@@ -2,6 +2,13 @@
   <img src="https://raw.githubusercontent.com/jantursky/astro-ambient-fx/main/.github/assets/banner.svg" alt="Astro Ambient FX: canvas effects that follow the calendar" width="420">
 </p>
 
+<p align="center">
+  <a href="https://astro-ambient-fx-docs.vercel.app"><b>Docs</b></a> ·
+  <a href="https://astro-ambient-fx.vercel.app"><b>Demo</b></a> ·
+  <a href="https://www.npmjs.com/package/astro-ambient-fx"><b>npm</b></a> ·
+  <a href="https://github.com/jantursky/astro-ambient-fx/blob/main/CHANGELOG.md"><b>Changelog</b></a>
+</p>
+
 # astro-ambient-fx
 
 astro-ambient-fx draws seasonal effects over your Astro site and picks them by date: snow in December, hearts
@@ -22,9 +29,6 @@ transitions. It's written in TypeScript, draws on a 2D canvas and has no runtime
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jantursky/astro-ambient-fx/main/.github/assets/hearts-dark.png">
   <img src="https://raw.githubusercontent.com/jantursky/astro-ambient-fx/main/.github/assets/hearts-light.png" alt="The same site on Valentine's Day with hearts rising">
 </picture>
-
-[Docs](https://astro-ambient-fx-docs.vercel.app) · [Demo](https://astro-ambient-fx.vercel.app) ·
-[npm](https://www.npmjs.com/package/astro-ambient-fx) · [Changelog](CHANGELOG.md)
 
 ## Install
 
@@ -99,6 +103,9 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
 `snow`, `blizzard`, `rain`, `hearts`, `confetti`, `petals`, `leaves`, `fireflies`, `stars`, `bubbles`,
 `balloons`, `fireworks`, `halloween`, `easter`
 
+Set `style` on a rule for another look, for example `{ effect: 'snow', from: '12-01', to: '01-06', style: 'crystals' }`.
+There are 41 of them, listed in [Effects](https://astro-ambient-fx-docs.vercel.app/effects#styles).
+
 Your own effect is an object with a `draw` function:
 
 ```ts
@@ -133,9 +140,10 @@ export default defineAmbient({
 | `zIndex`   | `50`      | stacking order of the canvas                             |
 
 With `preview: true` you can try things from the address bar. `?fxdate=2027-02-14` shows another day,
-`?fx=snow,fireworks` shows the named effects together and `?fxpointer=follow` changes the pointer mode.
+`?fx=snow,fireworks` shows the named effects together, `?fxstyle=crystals` changes the look and `?fxpointer=follow` changes the pointer mode.
 
-Per rule: `priority`, `stack`, `density`, `colors`, `size`, `speed`, `pointer`, `pointerRadius` (140),
+Per rule: `style`, `priority`, `stack`, `density`, `colors`, `palette`, `intensity`, `opacity`,
+`size`, `speed`, `pointer`, `pointerRadius` (140),
 `pointerStrength` (1). For `burst` effects `density` sets how often explosions happen.
 
 `pointer` sets how particles react to the mouse or a finger: `none` (default), `repel`, `attract` or `follow`.
@@ -144,11 +152,42 @@ Per rule: `priority`, `stack`, `density`, `colors`, `size`, `speed`, `pointer`, 
 White snow is hard to see on a white page. If an effect gets lost on your background, set `colors` on its rule.
 You can restyle the button with `ambient-fx button { ... }`.
 
+`palette` is one of `pastel`, `neon`, `warm`, `cool`, `gold` or `mono`; `colors` wins over it. `intensity` sets the
+saturation from 0 (grey) to 2, and `opacity` the alpha from 0 to 1. The emoji originals of `halloween` and `easter`
+take `opacity` but keep their own colours.
+
 ## How it works
 
-1. `src/integration.ts` hands your `ambient.config.ts` to the component as a virtual module.
-2. `src/client.ts` picks today's rules (`src/schedule.ts`) and checks again every 30 seconds.
-3. `src/sim/particle.ts` moves the particles, `src/renderer.ts` draws them.
+The integration hands your `ambient.config.ts` to the component as a virtual module. In the browser, `<ambient-fx>`
+picks today's rules, draws them on one canvas and checks the date again every 30 seconds.
+
+**Which rules are on today** ([`src/schedule.ts`](src/schedule.ts)):
+
+```ts
+export function selectRules(config: AmbientConfig, today: Day): Rule[] {
+  const active = config.rules.filter((rule, index) => compileWhen(rule, `rules[${index}]`)(today))
+  let winner: Rule | undefined
+  for (const rule of active) {
+    if (!rule.stack && (!winner || (rule.priority ?? 0) > (winner.priority ?? 0))) winner = rule
+  }
+```
+
+**Why `repel` never changes the fall speed** ([`src/sim/particle.ts`](src/sim/particle.ts)). The pointer only adds
+speed along `(nx, ny)`, the direction at a right angle to travel. For falling and rising effects that is `(1, 0)`:
+
+```ts
+const [nx, ny] = normal(p, effect)
+const offset = -(dx * nx + dy * ny)
+if (Math.abs(offset) > DEAD_ZONE) p.side = offset > 0 ? 1 : -1
+else if (p.side === 0) p.side = offset > 0 || (offset === 0 && p.variant >= 0.5) ? 1 : -1
+p.push += p.side * force * 1.8
+```
+
+```ts
+const sway = temporary ? 0 : Math.sin(p.phase) * (effect.sway ?? 0)
+p.x += (p.vx + p.ox + p.push * nx + sway) * dt
+p.y += (p.vy + p.oy + p.push * ny) * dt
+```
 
 ## Related projects
 

@@ -102,7 +102,7 @@ export function mountAmbient(config: AmbientConfig): void {
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches
       let rules = still ? [] : selectRules(config, today(config))
       if (!still && config.preview) {
-        rules = previewRules(config, rules, new URLSearchParams(location.search), new Set(Object.keys(catalog)))
+        rules = previewRules(config, rules, new URLSearchParams(location.search), catalog)
       }
       const next = rules.length ? JSON.stringify([this.off, rules]) : ''
       // Astro may replace the children of the element during a page swap.

@@ -1,5 +1,5 @@
 ---
-import { effects as builtIn } from 'astro-ambient-fx'
+import { effects as builtIn, palettes } from 'astro-ambient-fx'
 import Layout from '../layouts/Layout.astro'
 
 const year = [
@@ -42,6 +42,34 @@ const effects = [...Object.keys(builtIn), 'lanterns']
         <label><input type="radio" name="fxpointer" value={mode === 'calendar' ? '' : mode} checked={mode === 'calendar'} /> {mode === 'calendar' ? 'from calendar' : mode}</label>
       ))}
     </fieldset>
+    <fieldset>
+      <legend>Style</legend>
+      <label class="field">Style
+        <select name="fxstyle">
+          <option value="">As it comes</option>
+          {Object.entries(builtIn).map(([name, effect]) => (
+            <optgroup label={name}>
+              {Object.keys(effect.styles ?? {}).map((style) => <option value={`${name}:${style}`}>{style}</option>)}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Strength</legend>
+      <label class="field">Amount of particles <input type="range" name="fxdensity" min="0.1" max="3" step="0.1" value="1" /></label>
+    </fieldset>
+    <fieldset>
+      <legend>Colour</legend>
+      <label class="field">Palette
+        <select name="fxpalette">
+          <option value="">From the effect</option>
+          {Object.keys(palettes).map((name) => <option value={name}>{name}</option>)}
+        </select>
+      </label>
+      <label class="field">Colour intensity <input type="range" name="fxintensity" min="0" max="2" step="0.1" value="1" /></label>
+      <label class="field">Alpha <input type="range" name="fxopacity" min="0.1" max="1" step="0.05" value="1" /></label>
+    </fieldset>
     <p><button type="reset">Back to today</button> <output id="showing" aria-live="polite"></output></p>
   </form>
   <h2>The calendar</h2>
@@ -65,12 +93,27 @@ const effects = [...Object.keys(builtIn), 'lanterns']
 
   const form = () => document.querySelector<HTMLFormElement>('#playground')
 
+  /** The option "effect:style" for what is on. Two effects may share a style name. */
+  function styleOption(style: string | null, params: URLSearchParams): string {
+    const shown = params.get('fx')?.split(',') ?? []
+    const options = [...(form()?.querySelectorAll<HTMLOptionElement>('[name="fxstyle"] option') ?? [])]
+    const match = options.find((option) => {
+      const [effect = '', name] = option.value.split(':')
+      return name === style && shown.includes(effect)
+    })
+    return match?.value ?? ''
+  }
+
   /** Ticks the boxes to match the address and says what is on. */
   function sync() {
     const params = new URLSearchParams(location.search)
     const chosen = params.get('fx')?.split(',') ?? []
-    for (const input of form()?.querySelectorAll('input') ?? []) {
-      input.checked = input.name === 'fx' ? chosen.includes(input.value) : input.value === (params.get('fxpointer') ?? '')
+    for (const control of form()?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select') ?? []) {
+      const given = params.get(control.name)
+      if (control.name === 'fx') (control as HTMLInputElement).checked = chosen.includes(control.value)
+      else if (control.type === 'radio') (control as HTMLInputElement).checked = control.value === (given ?? '')
+      else if (control.name === 'fxstyle') (control as HTMLSelectElement).value = styleOption(given, params)
+      else control.value = given ?? (control.name === 'fxpalette' ? '' : '1')
     }
     const showing = document.querySelector('ambient-fx')?.getAttribute('data-effects')
     const output = document.querySelector('#showing')
@@ -87,12 +130,24 @@ const effects = [...Object.keys(builtIn), 'lanterns']
     if (!current?.contains(event.target as Node)) return
     const data = new FormData(current)
     const params = new URLSearchParams(location.search)
-    const fx = data.getAll('fx').join(',')
-    const pointer = String(data.get('fxpointer') ?? '')
-    if (fx) params.set('fx', fx)
-    else params.delete('fx')
-    if (pointer) params.set('fxpointer', pointer)
-    else params.delete('fxpointer')
+    const [effect = '', style = ''] = String(data.get('fxstyle') ?? '').split(':')
+    const chosen = data.getAll('fx').map(String)
+    // Picking a style also turns its effect on.
+    if (style && (event.target as HTMLSelectElement).name === 'fxstyle' && !chosen.includes(effect)) chosen.splice(0, chosen.length, effect)
+    const values = {
+      fx: chosen.join(','),
+      fxstyle: style,
+      fxpointer: String(data.get('fxpointer') ?? ''),
+      fxpalette: String(data.get('fxpalette') ?? ''),
+      fxintensity: String(data.get('fxintensity') ?? ''),
+      fxopacity: String(data.get('fxopacity') ?? ''),
+      fxdensity: String(data.get('fxdensity') ?? ''),
+    }
+    for (const [name, value] of Object.entries(values)) {
+      // The sliders start at 1, which changes nothing.
+      if (value && !(value === '1' && name !== 'fxpointer')) params.set(name, value)
+      else params.delete(name)
+    }
     show(params.size ? `?${params.toString().replaceAll('%2C', ',')}` : '')
   })
   document.addEventListener('reset', (event) => {

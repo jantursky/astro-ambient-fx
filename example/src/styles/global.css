@@ -141,6 +141,28 @@ ambient-fx button:hover {
   outline-offset: 2px;
 }
 
+/* Palette and sliders show their controls. */
+.playground label.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playground .field input {
+  position: static;
+  width: 120px;
+  height: auto;
+  opacity: 1;
+  accent-color: var(--violet);
+}
+
+.playground select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+}
+
 .playground p {
   display: flex;
   align-items: center;
@@ -204,4 +226,30 @@ h2 {
 .calendar .hint {
   color: var(--text-muted);
   font-size: 14px;
+}
+
+/* Setup steps with highlighted code. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps h2 {
+  margin: var(--space-3) 0 4px;
+  font-size: 1.5rem;
+}
+
+.steps .file {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.steps pre {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-tag);
+  font-size: 14px;
+  line-height: 1.6;
 }

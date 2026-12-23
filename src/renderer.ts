@@ -1,4 +1,6 @@
+import { palettes, saturate } from './colors.js'
 import type { Rule } from './config.js'
+import { withStyle } from './effects/style.js'
 import type { Effect } from './effects/types.js'
 import {
   createBurst,
@@ -30,17 +32,21 @@ export function createRenderer(canvas: HTMLCanvasElement, layers: readonly Layer
   const ctx = context
   const random = Math.random
   const bounds = { width: 0, height: 0 }
-  const states: State[] = layers.map((layer) => ({
-    rule: layer.rule,
-    effect: {
-      ...layer.effect,
-      colors: layer.rule.colors ?? layer.effect.colors,
-      size: layer.rule.size ?? layer.effect.size,
-      speed: layer.rule.speed ?? layer.effect.speed,
-    },
-    particles: [],
-    cooldown: 0,
-  }))
+  const states: State[] = layers.map(({ rule, effect }) => {
+    const styled = withStyle(effect, rule.style)
+    const colors = rule.colors ?? (rule.palette ? palettes[rule.palette] : styled.colors)
+    return {
+      rule,
+      effect: {
+        ...styled,
+        colors: colors.map((color) => saturate(color, rule.intensity ?? 1)),
+        size: rule.size ?? styled.size,
+        speed: rule.speed ?? styled.speed,
+      },
+      particles: [],
+      cooldown: 0,
+    }
+  })
   let pointer: { x: number; y: number } | null = null
   let frame = 0
   let last = 0
@@ -95,7 +101,7 @@ export function createRenderer(canvas: HTMLCanvasElement, layers: readonly Layer
     if (p.life !== Infinity) alpha *= Math.max(0, Math.min(1, p.life / 25))
     else if (state.effect.twinkle) alpha *= 0.65 + 0.35 * Math.sin(p.phase * 2)
     ctx.save()
-    ctx.globalAlpha = alpha
+    ctx.globalAlpha = alpha * (state.rule.opacity ?? 1)
     ctx.translate(p.x, p.y)
     if (p.rotation) ctx.rotate(p.rotation)
     if (state.effect.tumble) ctx.scale(1, Math.cos(p.flip) || 0.05)

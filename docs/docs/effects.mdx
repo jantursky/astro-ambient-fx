@@ -5,6 +5,34 @@ title: Effects
 `snow`, `blizzard`, `rain`, `hearts`, `confetti`, `petals`, `leaves`, `fireflies`, `stars`, `bubbles`,
 `balloons`, `fireworks`, `halloween`, `easter`
 
+## Styles
+
+Each effect can look different. Set `style` in a rule, or leave it out for the original look.
+
+```ts
+{ effect: 'snow', from: '12-01', to: '01-06', style: 'crystals' }
+```
+
+| Effect      | Styles                              |
+| ----------- | ----------------------------------- |
+| `snow`      | `crystals`, `bokeh`, `depth`        |
+| `blizzard`  | `streaks`, `fog`, `shards`          |
+| `rain`      | `trails`, `drops`, `drizzle`        |
+| `hearts`    | `outline`, `glossy`, `pairs`        |
+| `confetti`  | `shapes`, `streamers`, `foil`       |
+| `petals`    | `sakura`, `notched`, `rose`         |
+| `leaves`    | `maple`, `ginkgo`, `veined`         |
+| `fireflies` | `halo`, `trail`, `ring`             |
+| `stars`     | `sparkle`, `cross`, `constellation` |
+| `bubbles`   | `rainbow`, `soap`, `champagne`      |
+| `balloons`  | `shine`, `hearts`                   |
+| `fireworks` | `glow`, `sparkles`, `ring`          |
+| `halloween` | `bats`, `ghosts`, `pumpkins`        |
+| `easter`    | `eggs`, `bunnies`, `flowers`        |
+
+The `halloween` and `easter` styles are drawn shapes, so unlike the emoji originals they follow `colors` and
+`palette`. `rainbow` bubbles keep their rainbow. With `preview` on, `?fxstyle=crystals` tries a style out.
+
 ## Your own effect
 
 An effect is an object. You can define it in any file and register it in the config.
@@ -29,5 +57,7 @@ export default defineAmbient({
   rules: [{ effect: 'squares', on: '03-01' }],
 })
 ```
+
+Give your effect `styles` to offer other looks. Each one overrides any part of the effect except `motion`.
 
 `draw` paints one particle centred on `(0, 0)`. The library has already set its position, rotation and opacity.
