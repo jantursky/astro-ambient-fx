@@ -36,6 +36,32 @@ function today(config: AmbientConfig): Day {
   return dayIn(new Date(), config.timezone)
 }
 
+const SVG = 'http://www.w3.org/2000/svg'
+const SPARKLES = 'M11 3.5 12.6 9.4 18.5 11 12.6 12.6 11 18.5 9.4 12.6 3.5 11 9.4 9.4ZM19 3v4M17 5h4M5 17v4M3 19h4'
+
+/** Sparkles, with a line drawn across them while the effects are off. */
+function icon(): Node[] {
+  const svg = document.createElementNS(SVG, 'svg')
+  const attributes = {
+    width: '22',
+    height: '22',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '1.6',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  }
+  for (const [name, value] of Object.entries(attributes)) svg.setAttribute(name, value)
+  const path = document.createElementNS(SVG, 'path')
+  path.setAttribute('d', SPARKLES)
+  svg.append(path)
+  const slash = document.createElement('span')
+  slash.setAttribute('aria-hidden', 'true')
+  return [svg, slash]
+}
+
 /** Registers `<ambient-fx>`, which shows what the config says for today. */
 export function mountAmbient(config: AmbientConfig): void {
   if (customElements.get(TAG)) return
@@ -95,7 +121,7 @@ export function mountAmbient(config: AmbientConfig): void {
       this.renderer = null
       this.shown = ''
       delete this.dataset.effects
-      this.replaceChildren()
+      this.querySelector('canvas')?.remove()
     }
 
     private refresh(): void {
@@ -108,7 +134,11 @@ export function mountAmbient(config: AmbientConfig): void {
       // Astro may replace the children of the element during a page swap.
       if (next === this.shown && (next === '' || this.childElementCount > 0)) return
       this.clear()
-      if (!next) return
+      // The button stays where it is while the effects change, so that it can animate.
+      if (!next) {
+        this.replaceChildren()
+        return
+      }
       this.shown = next
       // Says what is on today, for styling hooks and tests.
       this.dataset.effects = rules.map((rule) => rule.effect).join(' ')
@@ -119,27 +149,35 @@ export function mountAmbient(config: AmbientConfig): void {
       if (!this.off) {
         const canvas = document.createElement('canvas')
         canvas.setAttribute('aria-hidden', 'true')
-        this.append(canvas)
+        // Before the button, which has to stay on top of it.
+        this.prepend(canvas)
         const layers = rules.flatMap((rule) => {
           const effect = catalog[rule.effect]
           return effect ? [{ rule, effect }] : []
         })
         this.renderer = createRenderer(canvas, layers)
       }
-      if (labels) this.append(this.button(labels))
+      if (labels) this.toggle(labels)
     }
 
-    private button(text: ToggleLabels): HTMLButtonElement {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = this.off ? text.off : text.on
-      button.addEventListener('click', () => {
-        this.off = !this.off
-        setOff(this.off)
-        this.refresh()
-        this.querySelector('button')?.focus()
-      })
-      return button
+    /** Adds the on/off button, or brings the one that is there up to date. */
+    private toggle(text: ToggleLabels): void {
+      let button = this.querySelector('button')
+      if (!button) {
+        button = document.createElement('button')
+        button.type = 'button'
+        button.append(...icon())
+        button.addEventListener('click', () => {
+          this.off = !this.off
+          setOff(this.off)
+          this.refresh()
+        })
+        this.append(button)
+      }
+      const label = this.off ? text.off : text.on
+      button.title = label
+      button.setAttribute('aria-label', label)
+      button.setAttribute('aria-pressed', String(!this.off))
     }
   }
 

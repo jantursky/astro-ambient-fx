@@ -60,8 +60,7 @@ nav a:hover {
   text-decoration-color: var(--yellow);
 }
 
-button,
-ambient-fx button {
+button:where(:not([aria-pressed])) {
   padding: 8px 20px;
   border: 0;
   border-radius: var(--radius-button);
@@ -71,13 +70,7 @@ ambient-fx button {
   cursor: pointer;
 }
 
-/* The ring marks the one action of the playground. */
-button[type='reset'] {
-  box-shadow: var(--ring);
-}
-
-button:hover,
-ambient-fx button:hover {
+button:where(:not([aria-pressed])):hover {
   background: var(--text);
   color: var(--canvas);
 }
@@ -87,43 +80,173 @@ ambient-fx button:hover {
   outline-offset: 3px;
 }
 
-.playground {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-  font-size: 16px;
+main.wide {
+  max-width: 1440px;
+  padding-inline: var(--space-2);
 }
 
-.playground fieldset {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+h2 {
   margin: 0;
-  padding: 0;
-  border: 0;
+  font-size: 1.2rem;
+  line-height: 1.2;
 }
 
-.playground legend {
-  margin-bottom: 8px;
-  color: var(--text-muted);
+.studio {
+  --line: color-mix(in srgb, var(--text) 10%, transparent);
+  --night: #17121f;
+  --night-surface: #241d31;
+  --night-text: #fff4e6;
+
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: stretch;
 }
 
-.playground label {
-  position: relative;
-  padding: 4px 12px;
-  border-radius: var(--radius-tag);
+/* Controls */
+.panel {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
   background: var(--surface);
+  font-size: 14px;
+}
+
+.panel > * {
+  margin: 0;
+  padding: 14px 20px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.panel section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* A legend would sit on the border; floated, it behaves like any other line. */
+.panel legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.panel legend + * {
+  clear: both;
+}
+
+.panel .caption {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.panel button.link,
+.panel button.more {
+  padding: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.panel button.link {
+  color: color-mix(in srgb, var(--violet) 70%, var(--text));
+}
+
+.panel button.link:hover,
+.panel button.more:hover {
+  text-decoration: underline;
+}
+
+.select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: var(--radius-tag);
+}
+
+.select[hidden],
+.more[hidden] {
+  display: none;
+}
+
+.select select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 15px var(--font);
   cursor: pointer;
 }
 
-.playground label::first-letter {
-  text-transform: uppercase;
+.select.small {
+  flex: 1;
+  height: 34px;
+  border-radius: 8px;
 }
 
-/* The whole chip is the control; the input stays clickable and focusable. */
-.playground input {
+#effect-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--night);
+}
+
+#swatches {
+  display: flex;
+  gap: 4px;
+}
+
+#swatches i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+
+.styles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.styles label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.styles canvas {
+  width: 100%;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--night);
+}
+
+.styles input,
+.segmented input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -131,101 +254,225 @@ ambient-fx button:hover {
   cursor: pointer;
 }
 
-.playground label:has(:checked) {
-  background: var(--text);
-  color: var(--canvas);
+.styles label:has(:checked) {
+  font-weight: 600;
 }
 
-.playground label:has(:focus-visible) {
+.styles :checked + canvas {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+.styles :focus-visible + canvas,
+.segmented label:has(:focus-visible) {
   outline: 3px solid var(--violet);
   outline-offset: 2px;
 }
 
-/* Palette and sliders show their controls. */
-.playground label.field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-tag);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 
-.playground .field input {
-  position: static;
-  width: 120px;
-  height: auto;
-  opacity: 1;
-  accent-color: var(--violet);
+.segmented label {
+  position: relative;
+  padding: 5px 0;
+  border-radius: 8px;
+  text-align: center;
 }
 
-.playground select {
-  font: inherit;
-  color: var(--text);
+.segmented label:has(:checked) {
   background: var(--surface);
+  box-shadow: 0 1px 3px #0003;
+  font-weight: 600;
+}
+
+.panel .look {
   border: 0;
 }
 
-.playground p {
+.row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 12px;
+  min-height: 30px;
+}
+
+.row > label {
+  flex: 0 0 72px;
+}
+
+.row input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--text);
+  cursor: pointer;
+}
+
+.row > span[data-for] {
+  flex: 0 0 36px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.panel footer {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  padding: 16px 20px 20px;
+  border: 0;
+}
+
+.panel button.primary {
+  width: 100%;
+  height: 44px;
+  border-radius: var(--radius-tag);
+  background: var(--text);
+  color: var(--surface);
+}
+
+.panel button.primary:hover {
+  opacity: 0.85;
+}
+
+/* The stage. `contain` keeps the fixed canvas and button of <Ambient /> inside it. */
+.stage {
+  position: relative;
+  contain: paint;
+  min-height: 720px;
+  border-radius: var(--radius-card);
+  background: var(--night);
+  color: var(--night-text);
+}
+
+.headline {
+  position: absolute;
+  left: 40px;
+  bottom: 32px;
+  max-width: 420px;
+}
+
+.headline h1 {
+  margin: 0 0 var(--space-1);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.headline p {
   margin: 0;
+  font-size: 18px;
 }
 
-h2 {
-  margin: var(--space-4) 0 var(--space-2);
-  font-size: 2rem;
-  line-height: 1.1;
+.stage pre {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  max-width: calc(100% - 48px);
+  max-height: 45%;
+  margin: 0;
+  padding: 16px 20px;
+  overflow: auto;
+  border-radius: var(--radius-tag);
+  background: var(--night-surface);
+  font:
+    13px/1.6 ui-monospace,
+    SFMono-Regular,
+    monospace;
 }
 
-/* The year as a list, with the date as a sticker. */
+/* The year, a card for each month. */
+.calendar-title {
+  margin: 40px 0 16px;
+  font-size: 1.75rem;
+}
+
 .calendar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
-  columns: 2 360px;
-  column-gap: var(--space-4);
 }
 
 .calendar li {
-  break-inside: avoid;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
-.calendar a {
-  display: grid;
-  grid-template-columns: 156px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  text-decoration: none;
+.calendar canvas {
+  display: block;
+  width: 100%;
+  height: 100px;
+  background: #17121f;
 }
 
 .calendar .date {
-  justify-self: start;
-  padding: 4px 8px;
+  display: inline-block;
+  margin: 12px 12px 0;
+  padding: 1px 8px;
   border-radius: var(--radius-button);
   background: var(--yellow);
   color: var(--ink);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  rotate: -3deg;
+  font-size: 13px;
 }
 
-.calendar li:nth-child(even) .date {
-  rotate: 2deg;
-}
-
-.calendar strong {
+.calendar p {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  margin: 6px 12px 12px;
+  font-size: 15px;
   font-weight: 600;
+}
+
+.calendar a {
   text-decoration: underline 2px transparent;
   text-underline-offset: 4px;
 }
 
-.calendar a:hover strong {
+.calendar a:hover {
   text-decoration-color: var(--violet);
 }
 
-.calendar .hint {
-  color: var(--text-muted);
-  font-size: 14px;
+@media (max-width: 1100px) {
+  .calendar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    order: -1;
+    min-height: 70vh;
+  }
+
+  .headline {
+    left: 20px;
+    bottom: 72px;
+  }
+
+  .stage pre {
+    top: 12px;
+    right: 12px;
+    max-width: calc(100% - 24px);
+    max-height: 35%;
+    font-size: 11px;
+  }
+
+  .calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Setup steps with highlighted code. */
@@ -252,4 +499,16 @@ h2 {
   border-radius: var(--radius-tag);
   font-size: 14px;
   line-height: 1.6;
+}
+
+/* The page is already the colour of the night here, so the stage goes darker. */
+@media (prefers-color-scheme: dark) {
+  .stage {
+    background: #0c0912;
+    box-shadow: 0 0 0 1px #fff4e61a;
+  }
+}
+
+ambient-fx {
+  --ambient-fx-accent: var(--violet);
 }

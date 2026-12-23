@@ -4,14 +4,14 @@ title: Configuration
 
 ## `defineAmbient(config)`
 
-| Option     | Default   | Meaning                                                        |
-| ---------- | --------- | -------------------------------------------------------------- |
-| `rules`    | required  | the calendar                                                   |
-| `timezone` | visitor's | IANA name                                                      |
-| `effects`  | none      | your own effects                                               |
-| `toggle`   | `true`    | on/off button, `false` hides it, `{ on, off }` sets the labels |
-| `preview`  | `false`   | allows `?fxdate=`, `?fx=` and the other `?fx…` parameters      |
-| `zIndex`   | `50`      | stacking order of the canvas                                   |
+| Option     | Default   | Meaning                                                       |
+| ---------- | --------- | ------------------------------------------------------------- |
+| `rules`    | required  | the calendar                                                  |
+| `timezone` | visitor's | IANA name                                                     |
+| `effects`  | none      | your own effects                                              |
+| `toggle`   | `true`    | round on/off button; `false` hides it, `{ on, off }` names it |
+| `preview`  | `false`   | allows `?fxdate=`, `?fx=` and the other `?fx…` parameters     |
+| `zIndex`   | not set   | `z-index` of the canvas; `-1` puts it behind the content      |
 
 ## Rule settings
 
@@ -47,9 +47,22 @@ left or right and keep their vertical speed, so snow never goes up. `attract` pu
 
 ## Styling the button
 
+The button is a round icon. It turns when the effects are on and gets a line across when they are off, and the
+choice is remembered in `localStorage`.
+
 ```css
-ambient-fx button {
+ambient-fx {
+  --ambient-fx-accent: #0ea5e9;
+}
+
+ambient-fx button[aria-pressed] {
   background: white;
   color: black;
+}
+
+/* Position only: a plain selector is enough. */
+ambient-fx button {
+  left: 12px;
+  right: auto;
 }
 ```

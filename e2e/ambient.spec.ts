@@ -66,10 +66,10 @@ for (const [effect, { styles }] of Object.entries(effects)) {
 }
 
 test('picks a style from the playground', async ({ page }) => {
-  await page.goto('/?fxdate=2027-02-01')
-  await page.getByRole('combobox', { name: 'Style' }).selectOption('snow:crystals')
+  await page.goto('/?fxdate=2026-12-10')
+  await page.getByRole('radio', { name: 'crystals' }).check()
   await expect(page).toHaveURL(/fxstyle=crystals/)
-  await expect(page.locator('ambient-fx')).toHaveAttribute('data-effects', 'snow')
+  await expect(page.locator('#rule')).toContainText("style: 'crystals'")
   await expect.poll(() => painted(page)).toBeGreaterThan(50)
 })
 
@@ -85,6 +85,37 @@ test('lets clicks through the canvas', async ({ page }) => {
   await expect(canvas(page)).toBeVisible()
   await page.getByRole('link', { name: 'How it works', exact: true }).click()
   await expect(page).toHaveURL(/about/)
+})
+
+test('sets no z-index of its own', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  await expect(canvas(page)).toHaveCSS('z-index', 'auto')
+  await expect(page.locator('ambient-fx button')).toHaveCSS('z-index', 'auto')
+  await expect(canvas(page)).toHaveCSS('position', 'fixed')
+})
+
+test('keeps the same button while it is toggled', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  const button = page.locator('ambient-fx button')
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await button.evaluate((element) => {
+    element.setAttribute('data-first', '')
+  })
+  // Safari does not focus a clicked button, so use the keyboard.
+  await button.focus()
+  await page.keyboard.press('Enter')
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await expect(button).toHaveAttribute('data-first', '')
+  await expect(button).toBeFocused()
+  await expect(button.locator('svg')).toBeVisible()
+})
+
+test('keeps the button in the bottom right corner', async ({ page }) => {
+  await page.goto('/about/?fxdate=2026-12-10')
+  const button = page.locator('ambient-fx button')
+  await expect(button).toHaveCSS('position', 'fixed')
+  await expect(button).toHaveCSS('right', '12px')
+  await expect(button).toHaveCSS('bottom', '12px')
 })
 
 test('turns effects off and remembers it', async ({ page }) => {
@@ -171,25 +202,43 @@ test('stays drawn while the window is resized', async ({ page }) => {
 test('plays with effects, stacking and the pointer mode', async ({ page }) => {
   await page.goto('/?fxdate=2027-02-01')
   const host = page.locator('ambient-fx')
-  await page.getByRole('checkbox', { name: 'snow' }).check()
-  await expect(host).toHaveAttribute('data-effects', 'snow')
-  await page.getByRole('checkbox', { name: 'hearts' }).check()
-  await expect(host).toHaveAttribute('data-effects', 'snow hearts')
-  await page.getByRole('radio', { name: 'follow' }).check()
-  await expect(page).toHaveURL(/fx=snow,hearts.*fxpointer=follow|fxpointer=follow.*fx=snow,hearts/)
+  const effect = page.getByRole('combobox', { name: 'Effect', exact: true })
+  await effect.selectOption('hearts')
+  await expect(host).toHaveAttribute('data-effects', 'hearts')
+  await page.getByRole('button', { name: '+ Stack a second effect' }).click()
+  await page.getByRole('combobox', { name: 'Second effect' }).selectOption('snow')
+  await expect(host).toHaveAttribute('data-effects', 'hearts snow')
+  await page.getByRole('radio', { name: 'Attract' }).check()
+  await expect(page).toHaveURL(/fx=hearts,snow.*fxpointer=attract|fxpointer=attract.*fx=hearts,snow/)
   await expect(canvas(page)).toHaveCount(1)
-  await expect(page.getByRole('status').filter({ hasText: 'Showing: snow + hearts' })).toBeVisible()
-  await page.getByRole('button', { name: 'Back to today' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Showing: hearts + snow' })).toBeVisible()
+  await page.getByRole('button', { name: 'Reset to today' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('checkbox', { name: 'snow' })).not.toBeChecked()
+  await expect(page.getByRole('combobox', { name: 'Second effect' })).toBeHidden()
+})
+
+test('copies the rule for what is on', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/?fxdate=2027-02-14')
+  await expect(page.locator('#rule')).toContainText("effect: 'hearts'")
+  await page.getByRole('button', { name: 'Copy rule' }).click()
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("effect: 'hearts'")
+})
+
+test('keeps the effects inside the stage', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  const stage = await page.locator('.stage').boundingBox()
+  await expect.poll(async () => (await canvas(page).boundingBox())?.width).toBe(stage?.width)
 })
 
 test('changes the colours from the playground', async ({ page }) => {
   await page.goto('/?fxdate=2027-02-14')
   await page.getByRole('combobox', { name: 'Palette' }).selectOption('mono')
   await expect(page).toHaveURL(/fxpalette=mono/)
-  await page.getByRole('slider', { name: 'Colour intensity' }).fill('0')
-  await page.getByRole('slider', { name: 'Alpha' }).fill('0.5')
+  await page.getByRole('slider', { name: 'Saturation' }).fill('0')
+  await page.getByRole('slider', { name: 'Opacity' }).fill('0.5')
   await expect(page).toHaveURL(/fxopacity=0.5/)
   // Grey hearts, half transparent: no pixel is coloured or opaque.
   await expect
@@ -213,7 +262,7 @@ test('makes an effect stronger from the playground', async ({ page }) => {
   await page.goto('/?fxdate=2027-02-14')
   await expect.poll(() => painted(page)).toBeGreaterThan(50)
   const before = await painted(page)
-  await page.getByRole('slider', { name: 'Amount of particles' }).fill('3')
+  await page.getByRole('slider', { name: 'Amount' }).fill('3')
   await expect(page).toHaveURL(/fxdensity=3/)
   await expect.poll(() => painted(page)).toBeGreaterThan(before * 1.8)
 })

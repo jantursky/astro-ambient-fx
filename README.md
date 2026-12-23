@@ -131,13 +131,13 @@ export default defineAmbient({
 
 ## Options
 
-| Option     | Default   | Meaning                                                  |
-| ---------- | --------- | -------------------------------------------------------- |
-| `timezone` | visitor's | IANA name                                                |
-| `effects`  | none      | your own effects                                         |
-| `toggle`   | `true`    | on/off button; `false` hides it, `{ on, off }` labels it |
-| `preview`  | `false`   | allows the test parameters below in the URL              |
-| `zIndex`   | `50`      | stacking order of the canvas                             |
+| Option     | Default   | Meaning                                                       |
+| ---------- | --------- | ------------------------------------------------------------- |
+| `timezone` | visitor's | IANA name                                                     |
+| `effects`  | none      | your own effects                                              |
+| `toggle`   | `true`    | round on/off button; `false` hides it, `{ on, off }` names it |
+| `preview`  | `false`   | allows the test parameters below in the URL                   |
+| `zIndex`   | not set   | `z-index` of the canvas; `-1` puts it behind the content      |
 
 With `preview: true` you can try things from the address bar. `?fxdate=2027-02-14` shows another day,
 `?fx=snow,fireworks` shows the named effects together, `?fxstyle=crystals` changes the look and `?fxpointer=follow` changes the pointer mode.
@@ -150,7 +150,8 @@ Per rule: `style`, `priority`, `stack`, `density`, `colors`, `palette`, `intensi
 `repel` only pushes sideways, so falling and rising particles move left or right and keep their vertical speed.
 
 White snow is hard to see on a white page. If an effect gets lost on your background, set `colors` on its rule.
-You can restyle the button with `ambient-fx button { ... }`.
+The button's colour is `--ambient-fx-accent`, and you can restyle it with
+`ambient-fx button[aria-pressed] { ... }`. A plain `ambient-fx button` rule is enough to move it.
 
 `palette` is one of `pastel`, `neon`, `warm`, `cool`, `gold` or `mono`; `colors` wins over it. `intensity` sets the
 saturation from 0 (grey) to 2, and `opacity` the alpha from 0 to 1. The emoji originals of `halloween` and `easter`

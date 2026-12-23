@@ -1,87 +1,122 @@
 ---
 import { effects as builtIn, palettes } from 'astro-ambient-fx'
+import Ambient from 'astro-ambient-fx/Ambient.astro'
 import Layout from '../layouts/Layout.astro'
 
-const year = [
-  { effect: 'Snow', when: 'Dec 1 – Jan 6', date: '2026-12-10', hint: 'repel' },
-  { effect: 'Snow and fireworks', when: 'Dec 31', date: '2026-12-31', hint: 'stacked' },
-  { effect: 'Blizzard', when: 'Jan 7 – 31', date: '2027-01-15', hint: 'repel' },
-  { effect: 'Hearts', when: 'Feb 10 – 15', date: '2027-02-14', hint: 'follow' },
-  { effect: 'Rain', when: 'Mar 1 – 10', date: '2027-03-05', hint: '' },
-  { effect: 'Balloons', when: 'Mar 15', date: '2027-03-15', hint: 'repel' },
-  { effect: 'Easter', when: 'Easter weekend', date: '2027-03-28', hint: '' },
-  { effect: 'Petals', when: 'Apr 10 – May 15', date: '2027-04-20', hint: 'repel' },
-  { effect: 'Confetti', when: 'May 12, 2027', date: '2027-05-12', hint: 'once' },
-  { effect: 'Bubbles', when: 'May 20 – Jun 10', date: '2027-06-01', hint: 'repel' },
-  { effect: 'Lanterns, a custom effect', when: 'Jun 15 – 20', date: '2027-06-17', hint: '' },
-  { effect: 'Fireflies', when: 'Jun 21 – Aug 15', date: '2027-07-10', hint: 'attract' },
-  { effect: 'Stars', when: 'Aug 16 – Sep 10', date: '2027-08-20', hint: '' },
-  { effect: 'Leaves', when: 'Sep 22 – Nov 9', date: '2027-10-05', hint: '' },
-  { effect: 'Halloween', when: 'Oct 25 – 31', date: '2027-10-31', hint: 'repel' },
-  { effect: 'Rain, late autumn', when: 'Nov 10 – 20', date: '2027-11-15', hint: '' },
+// Each month links its effects to a day on which they show.
+const months = [
+  { month: 'Jan', preview: 'snow:crystals', effects: [['Snow', '2027-01-03'], ['Blizzard', '2027-01-15']] },
+  { month: 'Feb', preview: 'hearts:glossy', effects: [['Hearts', '2027-02-14']] },
+  {
+    month: 'Mar',
+    preview: 'balloons:shine',
+    effects: [['Rain', '2027-03-05'], ['Balloons', '2027-03-15'], ['Easter', '2027-03-28']],
+  },
+  { month: 'Apr', preview: 'petals:sakura', effects: [['Petals', '2027-04-20']] },
+  { month: 'May', preview: 'confetti:shapes', effects: [['Confetti', '2027-05-12'], ['Bubbles', '2027-05-25']] },
+  { month: 'Jun', preview: 'lanterns', effects: [['Lanterns', '2027-06-17'], ['Fireflies', '2027-06-25']] },
+  { month: 'Jul', preview: 'fireflies:halo', effects: [['Fireflies', '2027-07-10']] },
+  { month: 'Aug', preview: 'stars:cross', effects: [['Fireflies', '2027-08-05'], ['Stars', '2027-08-20']] },
+  { month: 'Sep', preview: 'leaves:ginkgo', effects: [['Stars', '2027-09-05'], ['Leaves', '2027-09-25']] },
+  { month: 'Oct', preview: 'halloween', effects: [['Leaves', '2027-10-05'], ['Halloween', '2027-10-31']] },
+  { month: 'Nov', preview: 'leaves:maple', effects: [['Leaves', '2027-11-05'], ['Rain', '2027-11-15']] },
+  { month: 'Dec', preview: 'fireworks:glow', effects: [['Snow', '2026-12-10'], ['Fireworks', '2026-12-31']] },
 ]
 
-const effects = [...Object.keys(builtIn), 'lanterns']
+const names = [...Object.keys(builtIn), 'lanterns']
+const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
+const sliders = [
+  { name: 'fxdensity', label: 'Amount', min: 0.1, max: 3, step: 0.1 },
+  { name: 'fxintensity', label: 'Saturation', min: 0, max: 2, step: 0.1 },
+  { name: 'fxopacity', label: 'Opacity', min: 0.1, max: 1, step: 0.05 },
+]
 ---
 
-<Layout title="astro-ambient-fx example">
-  <header>
-    <h1>A year of effects</h1>
-    <p>This page shows whatever the calendar says today. Pick a date to preview another one.</p>
-  </header>
-  <form class="playground" id="playground" aria-label="Try the effects">
-    <fieldset>
-      <legend>Effects, pick several to stack them</legend>
-      {effects.map((name) => (
-        <label><input type="checkbox" name="fx" value={name} /> {name}</label>
-      ))}
-    </fieldset>
-    <fieldset>
-      <legend>Mouse and touch</legend>
-      {['calendar', 'none', 'repel', 'attract', 'follow'].map((mode) => (
-        <label><input type="radio" name="fxpointer" value={mode === 'calendar' ? '' : mode} checked={mode === 'calendar'} /> {mode === 'calendar' ? 'from calendar' : mode}</label>
-      ))}
-    </fieldset>
-    <fieldset>
-      <legend>Style</legend>
-      <label class="field">Style
-        <select name="fxstyle">
-          <option value="">As it comes</option>
-          {Object.entries(builtIn).map(([name, effect]) => (
-            <optgroup label={name}>
-              {Object.keys(effect.styles ?? {}).map((style) => <option value={`${name}:${style}`}>{style}</option>)}
-            </optgroup>
+<Layout title="astro-ambient-fx example" stage>
+  <div class="studio">
+    <form class="panel" id="playground" aria-label="Try the effects">
+      <header>
+        <h2>Playground</h2>
+        <button type="reset" class="link">Reset to today</button>
+      </header>
+      <section>
+        <label class="caption" for="fx">Effect</label>
+        <span class="select">
+          <canvas id="effect-icon" aria-hidden="true"></canvas>
+          <select id="fx" name="fx">
+            {names.map((name) => <option value={name}>{title(name)}</option>)}
+          </select>
+        </span>
+        <button type="button" class="more" id="stack-open">+ Stack a second effect</button>
+        <span class="select" id="stack" hidden>
+          <select name="fx2" aria-label="Second effect">
+            <option value="">No second effect</option>
+            {names.map((name) => <option value={name}>{title(name)}</option>)}
+          </select>
+        </span>
+      </section>
+      <fieldset>
+        <legend class="caption">Style</legend>
+        <div class="styles" id="styles"></div>
+      </fieldset>
+      <fieldset>
+        <legend class="caption">Mouse and touch</legend>
+        <div class="segmented">
+          {['none', 'repel', 'attract', 'follow'].map((mode) => (
+            <label>
+              <input type="radio" name="fxpointer" value={mode} />
+              {title(mode)}
+            </label>
           ))}
-        </select>
-      </label>
-    </fieldset>
-    <fieldset>
-      <legend>Strength</legend>
-      <label class="field">Amount of particles <input type="range" name="fxdensity" min="0.1" max="3" step="0.1" value="1" /></label>
-    </fieldset>
-    <fieldset>
-      <legend>Colour</legend>
-      <label class="field">Palette
-        <select name="fxpalette">
-          <option value="">From the effect</option>
-          {Object.keys(palettes).map((name) => <option value={name}>{name}</option>)}
-        </select>
-      </label>
-      <label class="field">Colour intensity <input type="range" name="fxintensity" min="0" max="2" step="0.1" value="1" /></label>
-      <label class="field">Alpha <input type="range" name="fxopacity" min="0.1" max="1" step="0.05" value="1" /></label>
-    </fieldset>
-    <p><button type="reset">Back to today</button> <output id="showing" aria-live="polite"></output></p>
-  </form>
-  <h2>The calendar</h2>
+        </div>
+      </fieldset>
+      <fieldset class="look">
+        <legend class="caption">Appearance</legend>
+        {sliders.map(({ label, ...slider }) => (
+          <div class="row">
+            <label for={slider.name}>{label}</label>
+            <input type="range" id={slider.name} value="1" {...slider} />
+            <span data-for={slider.name} />
+          </div>
+        ))}
+        <div class="row">
+          <label for="fxpalette">Palette</label>
+          <span class="select small">
+            <span id="swatches" aria-hidden="true" />
+            <select id="fxpalette" name="fxpalette">
+              <option value="">From effect</option>
+              {Object.keys(palettes).map((name) => <option value={name}>{title(name)}</option>)}
+            </select>
+          </span>
+        </div>
+      </fieldset>
+      <footer>
+        <button type="button" class="primary" id="copy">Copy rule</button>
+      </footer>
+    </form>
+
+    <div class="stage">
+      <Ambient />
+      <div class="headline">
+        <h1>A year of effects</h1>
+        <p>This page shows what the calendar says today. <output id="showing" aria-live="polite"></output></p>
+      </div>
+      <pre aria-label="The rule for what you see"><code id="rule"></code></pre>
+    </div>
+  </div>
+
+  <h2 class="calendar-title">The calendar</h2>
   <ol class="calendar">
     {
-      year.map((entry) => (
+      months.map((entry) => (
         <li>
-          <a href={`/?fxdate=${entry.date}`}>
-            <span class="date">{entry.when}</span>
-            <strong>{entry.effect}</strong>
-            {entry.hint && <span class="hint">{entry.hint}</span>}
-          </a>
+          <canvas data-preview={entry.preview} aria-hidden="true" />
+          <span class="date">{entry.month}</span>
+          <p>
+            {entry.effects.map(([effect, date]) => (
+              <a href={`/?fxdate=${date}`}>{effect}</a>
+            ))}
+          </p>
         </li>
       ))
     }
@@ -89,71 +124,5 @@ const effects = [...Object.keys(builtIn), 'lanterns']
 </Layout>
 
 <script>
-  import { navigate } from 'astro:transitions/client'
-
-  const form = () => document.querySelector<HTMLFormElement>('#playground')
-
-  /** The option "effect:style" for what is on. Two effects may share a style name. */
-  function styleOption(style: string | null, params: URLSearchParams): string {
-    const shown = params.get('fx')?.split(',') ?? []
-    const options = [...(form()?.querySelectorAll<HTMLOptionElement>('[name="fxstyle"] option') ?? [])]
-    const match = options.find((option) => {
-      const [effect = '', name] = option.value.split(':')
-      return name === style && shown.includes(effect)
-    })
-    return match?.value ?? ''
-  }
-
-  /** Ticks the boxes to match the address and says what is on. */
-  function sync() {
-    const params = new URLSearchParams(location.search)
-    const chosen = params.get('fx')?.split(',') ?? []
-    for (const control of form()?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select') ?? []) {
-      const given = params.get(control.name)
-      if (control.name === 'fx') (control as HTMLInputElement).checked = chosen.includes(control.value)
-      else if (control.type === 'radio') (control as HTMLInputElement).checked = control.value === (given ?? '')
-      else if (control.name === 'fxstyle') (control as HTMLSelectElement).value = styleOption(given, params)
-      else control.value = given ?? (control.name === 'fxpalette' ? '' : '1')
-    }
-    const showing = document.querySelector('ambient-fx')?.getAttribute('data-effects')
-    const output = document.querySelector('#showing')
-    if (output) output.textContent = showing ? `Showing: ${showing.replaceAll(' ', ' + ')}` : 'Nothing is showing'
-  }
-
-  /** The component reads the address again after every navigation. */
-  function show(query: string) {
-    void navigate(`/${query}`, { history: 'replace' })
-  }
-
-  document.addEventListener('change', (event) => {
-    const current = form()
-    if (!current?.contains(event.target as Node)) return
-    const data = new FormData(current)
-    const params = new URLSearchParams(location.search)
-    const [effect = '', style = ''] = String(data.get('fxstyle') ?? '').split(':')
-    const chosen = data.getAll('fx').map(String)
-    // Picking a style also turns its effect on.
-    if (style && (event.target as HTMLSelectElement).name === 'fxstyle' && !chosen.includes(effect)) chosen.splice(0, chosen.length, effect)
-    const values = {
-      fx: chosen.join(','),
-      fxstyle: style,
-      fxpointer: String(data.get('fxpointer') ?? ''),
-      fxpalette: String(data.get('fxpalette') ?? ''),
-      fxintensity: String(data.get('fxintensity') ?? ''),
-      fxopacity: String(data.get('fxopacity') ?? ''),
-      fxdensity: String(data.get('fxdensity') ?? ''),
-    }
-    for (const [name, value] of Object.entries(values)) {
-      // The sliders start at 1, which changes nothing.
-      if (value && !(value === '1' && name !== 'fxpointer')) params.set(name, value)
-      else params.delete(name)
-    }
-    show(params.size ? `?${params.toString().replaceAll('%2C', ',')}` : '')
-  })
-  document.addEventListener('reset', (event) => {
-    event.preventDefault()
-    show('')
-  })
-  // After the component has handled the same event.
-  document.addEventListener('astro:page-load', () => requestAnimationFrame(sync))
+  import '../scripts/studio'
 </script>

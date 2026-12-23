@@ -52,11 +52,11 @@ export interface AmbientConfig<Custom extends string = string> {
   rules: readonly Rule<BuiltInEffect | NoInfer<Custom>>[]
   /** Your own effects, usable in `rules` by their key. */
   effects?: Record<Custom, Effect>
-  /** On/off button; `false` hides it. */
+  /** Round on/off button; `false` hides it. The labels are its accessible name and tooltip. */
   toggle?: boolean | ToggleLabels
   /** Allow `?fxdate=`, `?fx=` and `?fxpointer=` in the URL. Default false. */
   preview?: boolean
-  /** Default 50. */
+  /** Stacking order of the canvas, for example 50, or -1 for behind the content. Default: none is set. */
   zIndex?: number
 }
 

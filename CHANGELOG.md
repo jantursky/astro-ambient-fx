@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Changed
+
+- The on/off button is a round animated icon instead of a text button. Its labels became the accessible
+  name and tooltip; `--ambient-fx-accent` sets the colour.
+- The canvas has no `z-index` unless `zIndex` is set in the config (it was 50). Content with its own
+  `z-index` is now drawn over the particles; set `zIndex: 50` for the old behaviour.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
