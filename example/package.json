@@ -1,0 +1,20 @@
+{
+  "name": "astro-ambient-fx-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "astro": "^7.5.3",
+    "astro-ambient-fx": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,35 @@
+---
+title: Dates and overlaps
+---
+
+## When a rule applies
+
+Each rule uses exactly one of these:
+
+| Field        | Example                                  | Meaning                                           |
+| ------------ | ---------------------------------------- | ------------------------------------------------- |
+| `on`         | `'12-31'`                                | one day, every year                               |
+| `on`         | `'2027-05-12'`                           | one day, once                                     |
+| `from`, `to` | `'12-20'`, `'01-06'`                     | both ends included, may cross New Year            |
+| `ranges`     | `[['09-22','10-29'], ['11-01','11-30']]` | several ranges                                    |
+| `easter`     | `[-2, 1]`                                | days relative to Easter Sunday (Western calendar) |
+
+`from` and `to` must be written the same way, both with a year or both without. A date that does not
+exist, such as `'02-30'`, throws an error that names the rule. A static build stops on it, and a page rendered on demand fails. A yearly `'02-29'` applies in leap years only.
+
+## Overlaps
+
+1. Among the rules without `stack`, the one with the highest `priority` wins (default 0). If two tie, the earlier
+   one wins.
+2. Every matching rule with `stack: true` is shown on top of the winner.
+
+On a day no rule covers, you see nothing.
+
+## Time zone
+
+If you set `timezone`, everyone switches at the same moment. If you don't, each visitor's local date counts.
+An open page checks every 30 seconds and switches by itself after midnight.
+
+## Testing a date
+
+Set `preview: true` and open `?fxdate=2027-02-14` to see that day. `preview` is off by default.

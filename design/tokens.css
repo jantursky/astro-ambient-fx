@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+
+  --canvas: #ffe9ce;
+  --surface: #ffffff;
+  --text: #000000;
+  --text-muted: #4d4d4d;
+
+  --violet: #8a53ff;
+  --coral: #fd4b38;
+  --yellow: #ffd80c;
+  --lime: #3ccb09;
+  --indigo: #0500a3;
+  --ink: #000000;
+  --paper: #ffffff;
+
+  --font: 'Fredoka Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --space-1: 12px;
+  --space-2: 24px;
+  --space-3: 30px;
+  --space-4: 60px;
+  --space-5: 108px;
+
+  --radius-button: 5px;
+  --radius-tag: 10px;
+  --radius-card: 15px;
+  --radius-pill: 144px;
+
+  --ring: 0 0 0 2px var(--yellow);
+
+  --logo-ink: #171b1e;
+  --logo-tile: #ff5d01;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #17121f;
+    --surface: #241d31;
+    --text: #fff4e6;
+    --text-muted: #c9bfd6;
+    --logo-ink: #ffffff;
+  }
+}

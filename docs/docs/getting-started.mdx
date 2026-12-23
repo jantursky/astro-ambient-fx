@@ -1,0 +1,53 @@
+---
+title: Getting started
+---
+
+## Install
+
+```bash
+npm install astro-ambient-fx
+```
+
+## Add the integration
+
+```ts
+// astro.config.ts
+import { defineConfig } from 'astro/config'
+import ambient from 'astro-ambient-fx/integration'
+
+export default defineConfig({
+  integrations: [ambient()],
+})
+```
+
+## Write the calendar
+
+Create `ambient.config.ts` next to `astro.config.ts`.
+
+```ts
+import { defineAmbient } from 'astro-ambient-fx'
+
+export default defineAmbient({
+  timezone: 'Europe/Bratislava',
+  rules: [
+    { effect: 'snow', from: '12-01', to: '12-31' },
+    { effect: 'fireworks', on: '12-31', priority: 10, stack: true },
+    { effect: 'hearts', from: '02-10', to: '02-15' },
+  ],
+})
+```
+
+## Add the component once
+
+```astro
+---
+import Ambient from 'astro-ambient-fx/Ambient.astro'
+---
+
+<body>
+  <slot />
+  <Ambient />
+</body>
+```
+
+Sites with `<ClientRouter />` need no extra setup. The canvas moves to the next page and keeps running.

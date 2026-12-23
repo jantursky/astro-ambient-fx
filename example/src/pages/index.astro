@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro'
+
+const year = [
+  { effect: 'Snow', when: 'Dec 1 to Jan 6', date: '2026-12-10', hint: 'repel' },
+  { effect: 'Snow and fireworks', when: "New Year's Eve", date: '2026-12-31', hint: 'stacked' },
+  { effect: 'Blizzard', when: 'Jan 7 to 31', date: '2027-01-15', hint: 'repel' },
+  { effect: 'Hearts', when: 'Feb 10 to 15', date: '2027-02-14', hint: 'follow' },
+  { effect: 'Rain', when: 'early March, mid November', date: '2027-03-05', hint: '' },
+  { effect: 'Balloons', when: 'Mar 15', date: '2027-03-15', hint: 'repel' },
+  { effect: 'Easter', when: 'Good Friday to Easter Monday', date: '2027-03-28', hint: '' },
+  { effect: 'Petals', when: 'Apr 10 to May 15', date: '2027-04-20', hint: 'repel' },
+  { effect: 'Confetti', when: 'May 12, 2027 only', date: '2027-05-12', hint: '' },
+  { effect: 'Bubbles', when: 'May 20 to Jun 10', date: '2027-06-01', hint: 'repel' },
+  { effect: 'Lanterns (custom)', when: 'Jun 15 to 20', date: '2027-06-17', hint: '' },
+  { effect: 'Fireflies', when: 'Jun 21 to Aug 15', date: '2027-07-10', hint: 'attract' },
+  { effect: 'Stars', when: 'Aug 16 to Sep 10', date: '2027-08-20', hint: '' },
+  { effect: 'Leaves', when: 'autumn, two ranges', date: '2027-10-05', hint: '' },
+  { effect: 'Halloween', when: 'Oct 25 to 31', date: '2027-10-31', hint: 'repel' },
+]
+---
+
+<Layout title="astro-ambient-fx example">
+  <header>
+    <h1>A year of effects</h1>
+    <p>This page shows whatever the calendar says today. Pick a date to preview another one.</p>
+    <p><button type="button" id="hello">A button under the canvas</button> <output id="clicks">0</output></p>
+  </header>
+  <ul class="calendar">
+    {
+      year.map((entry) => (
+        <li>
+          <a href={`/?fxdate=${entry.date}`}>
+            <strong>{entry.effect}</strong>
+            <span>{entry.when}</span>
+            {entry.hint && <em>{entry.hint}</em>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const output = document.querySelector('#clicks')
+    document.querySelector('#hello')?.addEventListener('click', () => {
+      if (output) output.textContent = String(Number(output.textContent) + 1)
+    })
+  })
+</script>

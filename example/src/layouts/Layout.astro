@@ -1,0 +1,39 @@
+---
+import '@fontsource-variable/fredoka'
+import { ClientRouter } from 'astro:transitions'
+import Ambient from 'astro-ambient-fx/Ambient.astro'
+import '../../../design/tokens.css'
+import '../styles/global.css'
+
+interface Props {
+  title: string
+}
+const { title } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Seasonal canvas effects for Astro that switch on by date." />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <ClientRouter />
+  </head>
+  <body>
+    <nav>
+      <a class="brand" href="/" aria-label="astro-ambient-fx">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/logo-dark.svg" />
+          <img src="/logo.svg" alt="" width="50" height="40" />
+        </picture>
+      </a>
+      <a href="/">Calendar</a>
+      <a href="/about/">How it works</a>
+    </nav>
+    <main><slot /></main>
+    <Ambient />
+  </body>
+</html>

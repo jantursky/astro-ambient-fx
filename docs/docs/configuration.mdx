@@ -1,0 +1,41 @@
+---
+title: Configuration
+---
+
+## `defineAmbient(config)`
+
+| Option     | Default   | Meaning                                                        |
+| ---------- | --------- | -------------------------------------------------------------- |
+| `rules`    | required  | the calendar                                                   |
+| `timezone` | visitor's | IANA name                                                      |
+| `effects`  | none      | your own effects                                               |
+| `toggle`   | `true`    | on/off button, `false` hides it, `{ on, off }` sets the labels |
+| `preview`  | `false`   | allows `?fxdate=`                                              |
+| `zIndex`   | `50`      | stacking order of the canvas                                   |
+
+## Rule settings
+
+| Option                    | Default         | Meaning                                                                |
+| ------------------------- | --------------- | ---------------------------------------------------------------------- |
+| `priority`                | `0`             | higher wins                                                            |
+| `stack`                   | `false`         | shown together with the winner                                         |
+| `pointer`                 | `'none'`        | `repel`, `attract` or `follow`                                         |
+| `pointerRadius`           | `140`           | reach in pixels                                                        |
+| `pointerStrength`         | `1`             | force multiplier                                                       |
+| `density`                 | `1`             | particle count multiplier; for `burst` effects, how often they explode |
+| `colors`, `size`, `speed` | from the effect | override the look                                                      |
+
+## Pointer modes
+
+`repel` pushes particles sideways, at a right angle to the way they're travelling. Falling and rising ones move
+left or right and keep their vertical speed, so snow never goes up. `attract` pulls in nearby particles and
+`follow` pulls all of them. A finger on the screen works like the mouse.
+
+## Styling the button
+
+```css
+ambient-fx button {
+  background: white;
+  color: black;
+}
+```

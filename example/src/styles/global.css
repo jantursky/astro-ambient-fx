@@ -1,0 +1,123 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--text);
+  font: 400 19px/1.4 var(--font);
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-2) var(--space-5);
+}
+
+h1 {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+a {
+  color: inherit;
+}
+
+.brand {
+  display: flex;
+  margin-right: auto;
+}
+
+nav a.brand,
+nav a.brand:hover {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+nav a,
+button,
+ambient-fx button {
+  padding: 8px 24px;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--ring);
+  font: 700 16px/1.4 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+nav a:hover,
+button:hover,
+ambient-fx button:hover {
+  background: var(--text);
+  color: var(--canvas);
+}
+
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  height: 100%;
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--yellow);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.calendar li:nth-child(3n + 2) a {
+  background: var(--violet);
+  color: var(--paper);
+}
+
+.calendar li:nth-child(3n) a {
+  background: var(--coral);
+}
+
+.calendar a:hover {
+  box-shadow: var(--ring);
+  rotate: -2deg;
+}
+
+.calendar strong {
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.calendar em {
+  margin-top: auto;
+  padding: 2px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 15px;
+}

@@ -1,0 +1,17 @@
+{
+  "name": "astro-ambient-fx-docs",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "bun run sync:changelog && blume dev",
+    "build": "bun run sync:changelog && blume build",
+    "preview": "blume preview",
+    "sync:changelog": "mkdir -p docs/_generated && sed 1,2d ../CHANGELOG.md > docs/_generated/changelog.md"
+  },
+  "dependencies": {
+    "blume": "^2.3.2"
+  }
+}

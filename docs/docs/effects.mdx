@@ -1,0 +1,33 @@
+---
+title: Effects
+---
+
+`snow`, `blizzard`, `rain`, `hearts`, `confetti`, `petals`, `leaves`, `fireflies`, `stars`, `bubbles`,
+`balloons`, `fireworks`, `halloween`, `easter`
+
+## Your own effect
+
+An effect is an object. You can define it in any file and register it in the config.
+
+```ts
+import { defineAmbient, defineEffect } from 'astro-ambient-fx'
+
+const squares = defineEffect({
+  motion: 'fall', // 'fall' | 'rise' | 'float' | 'burst'
+  count: 60,
+  size: [4, 8],
+  speed: [1, 2],
+  colors: ['#8a53ff'],
+  draw(ctx, { size, color }) {
+    ctx.fillStyle = color
+    ctx.fillRect(-size, -size, size * 2, size * 2)
+  },
+})
+
+export default defineAmbient({
+  effects: { squares },
+  rules: [{ effect: 'squares', on: '03-01' }],
+})
+```
+
+`draw` paints one particle centred on `(0, 0)`. The library has already set its position, rotation and opacity.

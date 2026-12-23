@@ -1,0 +1,48 @@
+---
+/// <reference path="./virtual.d.ts" />
+import config from 'virtual:astro-ambient-fx/config'
+---
+
+<!-- Persisted across view transitions, so the particles do not restart on navigation. -->
+<ambient-fx transition:persist="ambient-fx" style={`z-index:${config.zIndex ?? 50}`}></ambient-fx>
+
+<script>
+  import { mountAmbient } from 'astro-ambient-fx/client'
+  import config from 'virtual:astro-ambient-fx/config'
+
+  mountAmbient(config)
+</script>
+
+<style is:global>
+  ambient-fx {
+    position: fixed;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  ambient-fx canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* :where() keeps the specificity low, so a plain `ambient-fx button` rule wins. */
+  ambient-fx button {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    pointer-events: auto;
+  }
+
+  :where(ambient-fx button) {
+    padding: 8px 16px;
+    border: 1px solid #8888;
+    border-radius: 999px;
+    background: #111d;
+    color: #fff;
+    font: 14px system-ui, sans-serif;
+    cursor: pointer;
+  }
+</style>

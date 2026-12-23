@@ -1,0 +1,150 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const canvas = (page: Page) => page.locator('ambient-fx canvas')
+
+/** Number of non-transparent pixels on the canvas. */
+const painted = (page: Page) =>
+  canvas(page).evaluate((element: HTMLCanvasElement) => {
+    const data = element.getContext('2d')?.getImageData(0, 0, element.width, element.height).data ?? []
+    let count = 0
+    for (let i = 3; i < data.length; i += 4) if (data[i]) count++
+    return count
+  })
+
+const snapshot = (page: Page) => canvas(page).evaluate((element: HTMLCanvasElement) => element.toDataURL())
+
+let errors: string[]
+test.beforeEach(({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+})
+test.afterEach(() => {
+  expect(errors).toEqual([])
+})
+
+const dates = {
+  snow: '2026-12-10',
+  fireworks: '2026-12-31',
+  blizzard: '2027-01-15',
+  hearts: '2027-02-14',
+  rain: '2027-03-05',
+  balloons: '2027-03-15',
+  easter: '2027-03-28',
+  petals: '2027-04-20',
+  confetti: '2027-05-12',
+  bubbles: '2027-06-01',
+  lanterns: '2027-06-17',
+  fireflies: '2027-07-10',
+  stars: '2027-08-20',
+  leaves: '2027-10-05',
+  halloween: '2027-10-31',
+}
+
+for (const [effect, date] of Object.entries(dates)) {
+  test(`draws ${effect}`, async ({ page }) => {
+    await page.goto(`/?fxdate=${date}`)
+    const shown = effect === 'fireworks' ? 'snow fireworks' : effect
+    await expect(page.locator('ambient-fx')).toHaveAttribute('data-effects', shown)
+    await expect.poll(() => painted(page)).toBeGreaterThan(50)
+    const before = await snapshot(page)
+    await expect.poll(() => snapshot(page)).not.toBe(before)
+  })
+}
+
+test('shows nothing outside all rules', async ({ page }) => {
+  await page.goto('/?fxdate=2027-02-01')
+  await expect(page.locator('ambient-fx')).toBeAttached()
+  await expect(canvas(page)).toHaveCount(0)
+  await expect(page.locator('ambient-fx button')).toHaveCount(0)
+})
+
+test('lets clicks through the canvas', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  await expect(canvas(page)).toBeVisible()
+  await page.locator('#hello').click()
+  await expect(page.locator('#clicks')).toHaveText('1')
+})
+
+test('turns effects off and remembers it', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  await page.getByRole('button', { name: 'Effects: on' }).click()
+  await expect(canvas(page)).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Effects: off' })).toBeVisible()
+  await expect(canvas(page)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Effects: off' }).click()
+  await expect(canvas(page)).toBeVisible()
+})
+
+test('respects reduced motion, also when it changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?fxdate=2026-12-10')
+  await expect(page.locator('ambient-fx')).toBeAttached()
+  await expect(canvas(page)).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(canvas(page)).toBeVisible()
+})
+
+test('switches by itself after midnight in the configured zone', async ({ page }) => {
+  // 23:59:30 on 15 February in Bratislava, the last day of the hearts rule.
+  await page.clock.install({ time: new Date('2027-02-15T22:59:30Z') })
+  await page.goto('/')
+  await expect(canvas(page)).toHaveCount(1)
+  await page.clock.fastForward('01:00')
+  await expect(canvas(page)).toHaveCount(0)
+})
+
+test('keeps one running canvas across view transitions', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-02-14T12:00:00Z'))
+  await page.goto('/')
+  await canvas(page).evaluate((element) => {
+    element.setAttribute('data-first', '')
+  })
+  for (const [link, heading] of [
+    ['How it works', 'How it works'],
+    ['Calendar', 'A year of effects'],
+  ] as const) {
+    await page.getByRole('link', { name: link, exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await expect(canvas(page)).toHaveCount(1)
+    await expect(canvas(page)).toHaveAttribute('data-first', '')
+    await expect(page.locator('ambient-fx button')).toHaveCount(1)
+    const before = await snapshot(page)
+    await expect.poll(() => snapshot(page)).not.toBe(before)
+  }
+})
+
+test('pauses in a hidden tab', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  await expect.poll(() => painted(page)).toBeGreaterThan(50)
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((value) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => value })
+      document.dispatchEvent(new Event('visibilitychange'))
+    }, hidden)
+
+  await setHidden(true)
+  const frozen = await snapshot(page)
+  await page.waitForTimeout(300)
+  expect(await snapshot(page)).toBe(frozen)
+  await setHidden(false)
+  await expect.poll(() => snapshot(page)).not.toBe(frozen)
+})
+
+test('stays drawn while the window is resized', async ({ page }) => {
+  await page.goto('/?fxdate=2026-12-10')
+  await expect.poll(() => painted(page)).toBeGreaterThan(50)
+  await canvas(page).evaluate((element) => {
+    // Observed after the library's own observer, so this sees what is about to be shown.
+    new ResizeObserver(() => {
+      const c = element as HTMLCanvasElement
+      const data = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? []
+      c.dataset.seen = String(data.some((value, i) => i % 4 === 3 && value > 0))
+    }).observe(element)
+  })
+  await page.setViewportSize({ width: 700, height: 500 })
+  await expect(canvas(page)).toHaveAttribute('data-seen', 'true')
+})
