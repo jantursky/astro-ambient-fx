@@ -181,23 +181,28 @@ document.addEventListener('click', (event) => {
     button.setAttribute('hidden', '')
     document.querySelector<HTMLSelectElement>('[name="fx2"]')?.focus()
   }
-  if (button?.id === 'copy') {
-    const say = (text: string) => {
-      button.textContent = text
-      window.setTimeout(() => {
-        button.textContent = 'Copy rule'
-      }, 2000)
-    }
-    navigator.clipboard.writeText(find('#rule')?.textContent ?? '').then(
-      () => {
-        say('Copied')
-      },
-      () => {
-        say('Copying is blocked')
-      },
-    )
-  }
+  if (button?.id === 'copy') copy(button, find('#rule')?.textContent ?? '')
+  if (button?.id === 'copy-prompt') copy(button, find('.setup pre')?.textContent ?? '')
 })
+
+/** Says what happened on the button itself, then puts its label back. */
+function copy(button: HTMLButtonElement, text: string) {
+  const label = button.textContent
+  const say = (message: string) => {
+    button.textContent = message
+    window.setTimeout(() => {
+      button.textContent = label
+    }, 2000)
+  }
+  navigator.clipboard.writeText(text).then(
+    () => {
+      say('Copied')
+    },
+    () => {
+      say('Copying is blocked')
+    },
+  )
+}
 
 function drawCalendar() {
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas[data-preview]')) {

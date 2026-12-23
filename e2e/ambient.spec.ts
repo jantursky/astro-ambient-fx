@@ -230,7 +230,7 @@ test('copies the rule for what is on', async ({ page, browserName }) => {
 test('copies the setup prompt', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.goto('/about/')
+  await page.goto('/')
   await page.getByRole('button', { name: 'Copy prompt' }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())

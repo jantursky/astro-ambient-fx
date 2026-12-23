@@ -1,7 +1,12 @@
 ---
 import { effects as builtIn, palettes } from 'astro-ambient-fx'
 import Ambient from 'astro-ambient-fx/Ambient.astro'
+import { Code } from 'astro:components'
+import readme from '../../../README.md?raw'
 import Layout from '../layouts/Layout.astro'
+
+// Read from the README, so the page cannot drift from it.
+const prompt = /```text\n([\s\S]*?)```/.exec(readme)?.[1]?.trimEnd() ?? ''
 
 // Each month links its effects to a day on which they show.
 const months = [
@@ -33,6 +38,18 @@ const sliders = [
 ---
 
 <Layout title="astro-ambient-fx example" stage>
+  <section class="setup" aria-labelledby="setup-title">
+    <div>
+      <h2 id="setup-title">Set it up with a prompt</h2>
+      <p>Paste it into your coding assistant and fill in your dates and timezone.</p>
+    </div>
+    <button type="button" id="copy-prompt">Copy prompt</button>
+    <details>
+      <summary>Read the prompt</summary>
+      <Code code={prompt} lang="text" theme="github-dark" wrap />
+    </details>
+  </section>
+
   <div class="studio">
     <form class="panel" id="playground" aria-label="Try the effects">
       <header>

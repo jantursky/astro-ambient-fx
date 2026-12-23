@@ -103,6 +103,50 @@ h2 {
   align-items: stretch;
 }
 
+/* The setup prompt, above the playground. */
+.setup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px var(--space-2);
+  margin-bottom: var(--space-2);
+  padding: 16px 20px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.setup p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.setup button:where(:not([aria-pressed])) {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.setup button:where(:not([aria-pressed])):hover {
+  opacity: 0.85;
+}
+
+.setup details {
+  width: 100%;
+  font-size: 14px;
+}
+
+.setup summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.setup pre {
+  margin: 12px 0 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-tag);
+  line-height: 1.6;
+}
+
 /* Controls */
 .panel {
   display: flex;
