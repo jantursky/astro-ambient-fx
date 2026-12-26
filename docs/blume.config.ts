@@ -10,6 +10,13 @@ export default defineConfig({
   logo: { image: { light: '/logo.svg', dark: '/icon-dark.svg', alt: '' } },
   github: { owner: 'jantursky', repo: 'astro-ambient-fx', dir: 'docs' },
   content: { root: 'docs' },
+  // Ownership proof for Google Search Console and Bing Webmaster Tools.
+  seo: {
+    metatags: {
+      'google-site-verification': 'P34Boxaj5G7j78bWflx1tyoRBMkodNqIJ6tMtGDKHLE',
+      'msvalidate.01': 'AF160BCB80265378A629E6DDC77BF40C',
+    },
+  },
   // Colours and type from design/tokens.css.
   theme: {
     accent: '#8a53ff',
