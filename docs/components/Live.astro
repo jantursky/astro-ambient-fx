@@ -1,0 +1,64 @@
+---
+import { defineAmbient, type Rule } from '../../src/index'
+
+interface Props {
+  rule: Omit<Rule, 'on' | 'from' | 'to' | 'ranges' | 'easter'>
+}
+const { rule } = Astro.props
+
+// The dates do not matter here; a wrong effect, style or option stops the build.
+defineAmbient({ rules: [{ ...rule, on: '01-01' } as Rule] })
+---
+
+<fx-live data-rule={JSON.stringify(rule)}>
+  <canvas aria-label={`Running preview of the ${rule.effect} effect`} role="img"></canvas>
+</fx-live>
+
+<script>
+  import type { Rule } from '../../src/config'
+  import { effects, type BuiltInEffect } from '../../src/effects/index'
+  import { createRenderer } from '../../src/renderer'
+
+  /** Runs one rule in its box, only while the box is on screen. */
+  class LiveEffect extends HTMLElement {
+    private renderer: ReturnType<typeof createRenderer> | null = null
+    private observer: IntersectionObserver | null = null
+
+    connectedCallback(): void {
+      const canvas = this.querySelector('canvas')
+      if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const rule = JSON.parse(this.dataset.rule ?? '{}') as Rule
+      const effect = effects[rule.effect as BuiltInEffect]
+      this.observer = new IntersectionObserver(([entry]) => {
+        this.renderer?.destroy()
+        this.renderer = entry?.isIntersecting ? createRenderer(canvas, [{ rule, effect }]) : null
+      })
+      this.observer.observe(this)
+    }
+
+    disconnectedCallback(): void {
+      this.observer?.disconnect()
+      this.renderer?.destroy()
+      this.renderer = null
+    }
+  }
+
+  if (!customElements.get('fx-live')) customElements.define('fx-live', LiveEffect)
+</script>
+
+<style>
+  fx-live {
+    display: block;
+    width: 100%;
+    height: 260px;
+    border-radius: 15px;
+    background: #17121f;
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>

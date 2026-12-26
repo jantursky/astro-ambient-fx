@@ -1,10 +1,10 @@
 :root {
   color-scheme: light dark;
 
-  --canvas: #ffe9ce;
-  --surface: #ffffff;
-  --text: #000000;
-  --text-muted: #4d4d4d;
+  --canvas: light-dark(#ffe9ce, #17121f);
+  --surface: light-dark(#ffffff, #241d31);
+  --text: light-dark(#000000, #fff4e6);
+  --text-muted: light-dark(#4d4d4d, #c9bfd6);
 
   --violet: #8a53ff;
   --coral: #fd4b38;
@@ -29,16 +29,15 @@
 
   --ring: 0 0 0 2px var(--yellow);
 
-  --logo-ink: #171b1e;
+  --logo-ink: light-dark(#171b1e, #ffffff);
   --logo-tile: #ff5d01;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #17121f;
-    --surface: #241d31;
-    --text: #fff4e6;
-    --text-muted: #c9bfd6;
-    --logo-ink: #ffffff;
-  }
+/* The theme switcher; without it `color-scheme: light dark` follows the system. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

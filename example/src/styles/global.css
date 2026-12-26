@@ -43,8 +43,139 @@ a {
 nav a.brand,
 nav a.brand:hover {
   padding: 0;
-  background: none;
-  box-shadow: none;
+}
+
+/* One colour, so a mask follows the theme. */
+.brand span {
+  width: 50px;
+  height: 40px;
+  background: var(--logo-ink);
+  mask: url('/logo.svg') center / contain no-repeat;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+nav .tools a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: var(--radius-tag);
+}
+
+nav .tools a:hover {
+  background: var(--surface);
+}
+
+.theme {
+  display: flex;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 3px;
+  border-radius: var(--radius-tag);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.theme button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme button[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent),
+    0 1px 3px #0003;
+}
+
+.links {
+  display: contents;
+}
+
+/* On a narrow screen the logo, icons and theme stay on the first row. */
+@media (max-width: 600px) {
+  .links {
+    display: flex;
+    order: 1;
+    justify-content: flex-end;
+    width: 100%;
+  }
+}
+
+/* What this is, and the two things to copy. */
+.hero {
+  margin-bottom: var(--space-3);
+}
+
+.hero h1 {
+  margin-bottom: var(--space-1);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+
+.hero p {
+  max-width: 640px;
+  margin: 0 0 var(--space-2);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.pills button:where(:not([aria-pressed])) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  font:
+    14px/1.4 ui-monospace,
+    SFMono-Regular,
+    monospace;
+  text-align: left;
+}
+
+@media (max-width: 400px) {
+  .pills button:where(:not([aria-pressed])) {
+    padding-inline: 14px;
+    font-size: 12.5px;
+  }
+}
+
+.pills svg {
+  flex: none;
+}
+
+.pills .done,
+.pills button[data-copied] .copy {
+  display: none;
+}
+
+.pills button[data-copied] .done {
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 nav a {
@@ -391,7 +522,9 @@ h2 {
   contain: paint;
   min-height: 720px;
   border-radius: var(--radius-card);
-  background: var(--night);
+  /* In the dark the page is already the colour of the night, so the stage goes darker. */
+  background: light-dark(var(--night), #0c0912);
+  box-shadow: 0 0 0 1px light-dark(transparent, #fff4e61a);
   color: var(--night-text);
 }
 
@@ -402,9 +535,10 @@ h2 {
   max-width: 420px;
 }
 
-.headline h1 {
+.headline h2 {
   margin: 0 0 var(--space-1);
   font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 0.95;
 }
 
 .headline p {
@@ -543,14 +677,6 @@ h2 {
   border-radius: var(--radius-tag);
   font-size: 14px;
   line-height: 1.6;
-}
-
-/* The page is already the colour of the night here, so the stage goes darker. */
-@media (prefers-color-scheme: dark) {
-  .stage {
-    background: #0c0912;
-    box-shadow: 0 0 0 1px #fff4e61a;
-  }
 }
 
 ambient-fx {

@@ -21,6 +21,8 @@ try {
     for (const [name, date] of Object.entries(views)) {
       await page.goto(`${url}/?fxdate=${date}`)
       await page.evaluate(() => document.fonts.ready)
+      // Past the introduction, to the playground and its stage.
+      await page.locator('.studio').evaluate((element) => element.scrollIntoView())
       await page.waitForTimeout(1500)
       await page.screenshot({ path: `${root}.github/assets/${name}-${colorScheme}.png` })
     }

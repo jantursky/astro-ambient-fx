@@ -4,6 +4,7 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
 import { Code } from 'astro:components'
 import readme from '../../../README.md?raw'
 import Layout from '../layouts/Layout.astro'
+import { aiPrompt, install } from '../lib/site'
 
 // Read from the README, so the page cannot drift from it.
 const prompt = /```text\n([\s\S]*?)```/.exec(readme)?.[1]?.trimEnd() ?? ''
@@ -37,7 +38,41 @@ const sliders = [
 ]
 ---
 
-<Layout title="astro-ambient-fx example" stage>
+<Layout
+  title="Astro seasonal effects: snow, confetti and fireworks by date | astro-ambient-fx"
+  description="An Astro component that shows snow, hearts, fireworks and other canvas effects on the dates you choose."
+  stage
+>
+  <header class="hero">
+    <h1>Seasonal effects for Astro</h1>
+    <p>
+      astro-ambient-fx is an Astro integration that draws snow, hearts, fireworks and other canvas effects on the dates
+      you choose, so you don't have to switch decorations on and off by hand.
+    </p>
+    <div class="pills">
+      {
+        [
+          { text: install, prefix: '$ ', label: install },
+          { text: aiPrompt, prefix: '', label: 'Copy prompt for AI' },
+        ].map(({ text, prefix, label }) => (
+          <button type="button" data-copy={text}>
+            <span>
+              {prefix && <span aria-hidden="true">{prefix}</span>}
+              {label}
+            </span>
+            <svg class="copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 9h11v11H9zM5 15H4V4h11v1" />
+            </svg>
+            <svg class="done" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="m5 12 5 5 9-10" />
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+    <p class="visually-hidden" id="copy-status" role="status"></p>
+  </header>
+
   <section class="setup" aria-labelledby="setup-title">
     <div>
       <h2 id="setup-title">Set it up with a prompt</h2>
@@ -115,7 +150,7 @@ const sliders = [
     <div class="stage">
       <Ambient />
       <div class="headline">
-        <h1>A year of effects</h1>
+        <h2>A year of effects</h2>
         <p>This page shows what the calendar says today. <output id="showing" aria-live="polite"></output></p>
       </div>
       <pre aria-label="The rule for what you see"><code id="rule"></code></pre>

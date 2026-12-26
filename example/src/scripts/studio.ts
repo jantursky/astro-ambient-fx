@@ -183,7 +183,26 @@ document.addEventListener('click', (event) => {
   }
   if (button?.id === 'copy') copy(button, find('#rule')?.textContent ?? '')
   if (button?.id === 'copy-prompt') copy(button, find('.setup pre')?.textContent ?? '')
+  if (button?.dataset.copy) copyPill(button, button.dataset.copy)
 })
+
+/** Turns the icon of a pill into a check, and tells screen readers. */
+function copyPill(button: HTMLButtonElement, text: string) {
+  const status = find('#copy-status')
+  navigator.clipboard.writeText(text).then(
+    () => {
+      button.dataset.copied = ''
+      if (status) status.textContent = 'Copied'
+      window.setTimeout(() => {
+        delete button.dataset.copied
+        if (status) status.textContent = ''
+      }, 2000)
+    },
+    () => {
+      if (status) status.textContent = 'Copying is blocked'
+    },
+  )
+}
 
 /** Says what happened on the button itself, then puts its label back. */
 function copy(button: HTMLButtonElement, text: string) {

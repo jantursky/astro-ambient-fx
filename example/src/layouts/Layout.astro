@@ -4,13 +4,45 @@ import Ambient from 'astro-ambient-fx/Ambient.astro'
 import { ClientRouter } from 'astro:transitions'
 import '../../../design/tokens.css'
 import '../styles/global.css'
+import social from '../../../.github/assets/social-preview-light.png'
+import pkg from '../../../package.json'
 
 interface Props {
   title: string
+  description: string
   /** The page renders `<Ambient />` itself, inside a box of its own. */
   stage?: boolean
 }
-const { title, stage = false } = Astro.props
+const { title, description, stage = false } = Astro.props
+
+const url = new URL(Astro.url.pathname, Astro.site).href
+const image = new URL(social.src, Astro.site).href
+const repository = 'https://github.com/jantursky/astro-ambient-fx'
+const registry = 'https://www.npmjs.com/package/astro-ambient-fx'
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: pkg.name,
+  description: pkg.description,
+  version: pkg.version,
+  license: 'https://spdx.org/licenses/MIT.html',
+  programmingLanguage: 'TypeScript',
+  runtimePlatform: 'Astro',
+  codeRepository: repository,
+  url: Astro.site?.href,
+  sameAs: registry,
+  author: { '@type': 'Person', name: 'Jan Tursky', url: 'https://jantursky.com' },
+}
+
+const themes = [
+  { name: 'system', label: 'System theme', path: 'M3 5h18v11H3zM8 20h8M12 16v4' },
+  {
+    name: 'light',
+    label: 'Light theme',
+    path: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19',
+  },
+  { name: 'dark', label: 'Dark theme', path: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z' },
+]
 ---
 
 <!doctype html>
@@ -18,24 +50,72 @@ const { title, stage = false } = Astro.props
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Seasonal canvas effects for Astro that switch on by date." />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="astro-ambient-fx" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content={String(social.width)} />
+    <meta property="og:image:height" content={String(social.height)} />
+    <meta property="og:image:alt" content="Astro Ambient FX: canvas effects that follow the calendar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+    <script is:inline>
+      // Before the first paint, and again after a view transition, which resets <html>.
+      const applyTheme = () => {
+        let theme = null
+        try {
+          theme = localStorage.getItem('theme')
+        } catch {}
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+        else delete document.documentElement.dataset.theme
+      }
+      applyTheme()
+      document.addEventListener('astro:after-swap', applyTheme)
+    </script>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <ClientRouter />
   </head>
   <body>
     <nav>
-      <a class="brand" href="/" aria-label="astro-ambient-fx">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="/logo-dark.svg" />
-          <img src="/logo.svg" alt="" width="50" height="40" />
-        </picture>
-      </a>
-      <a href="/">Calendar</a>
-      <a href="/about/">How it works</a>
-      <a href="https://astro-ambient-fx-docs.vercel.app">Docs</a>
-      <a href="https://github.com/jantursky/astro-ambient-fx">GitHub</a>
+      <a class="brand" href="/" aria-label="astro-ambient-fx"><span></span></a>
+      <div class="links">
+        <a href="/">Calendar</a>
+        <a href="/about/">How it works</a>
+        <a href="https://astro-ambient-fx-docs.vercel.app">Docs</a>
+      </div>
+      <div class="tools">
+        <a href={repository} aria-label="GitHub repository" title="GitHub repository">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z" />
+          </svg>
+        </a>
+        <a href={registry} aria-label="Package on npm" title="Package on npm">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9M8 5.2l8 4.5" />
+          </svg>
+        </a>
+        <div class="theme" role="group" aria-label="Theme">
+          {
+            themes.map((theme) => (
+              <button type="button" data-set-theme={theme.name} aria-label={theme.label} title={theme.label} aria-pressed="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={theme.path} />
+                </svg>
+              </button>
+            ))
+          }
+        </div>
+      </div>
     </nav>
     {!stage && <Ambient />}
     <main class:list={{ wide: stage }}>
@@ -43,3 +123,7 @@ const { title, stage = false } = Astro.props
     </main>
   </body>
 </html>
+
+<script>
+  import '../scripts/theme'
+</script>

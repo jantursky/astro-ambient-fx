@@ -155,7 +155,7 @@ test('keeps one running canvas across view transitions', async ({ page }) => {
   })
   for (const [link, heading] of [
     ['How it works', 'How it works'],
-    ['Calendar', 'A year of effects'],
+    ['Calendar', 'Seasonal effects for Astro'],
   ] as const) {
     await page.getByRole('link', { name: link, exact: true }).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
@@ -231,7 +231,7 @@ test('copies the setup prompt', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByRole('button', { name: 'Copy prompt' }).click()
+  await page.getByRole('button', { name: 'Copy prompt', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
   const copied = await page.evaluate(() => navigator.clipboard.readText())
   expect(copied).toContain('node_modules/astro-ambient-fx/README.md')

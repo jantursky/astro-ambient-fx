@@ -9,6 +9,14 @@
   <a href="https://github.com/jantursky/astro-ambient-fx/blob/main/CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/astro-ambient-fx"><img src="https://img.shields.io/npm/v/astro-ambient-fx" alt="npm version"></a>
+  <a href="https://github.com/jantursky/astro-ambient-fx/actions/workflows/ci.yml"><img src="https://github.com/jantursky/astro-ambient-fx/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/npm/types/astro-ambient-fx" alt="TypeScript types included">
+  <a href="https://github.com/jantursky/astro-ambient-fx/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/astro-ambient-fx" alt="MIT license"></a>
+  <a href="https://codecov.io/gh/jantursky/astro-ambient-fx"><img src="https://codecov.io/gh/jantursky/astro-ambient-fx/graph/badge.svg" alt="Test coverage"></a>
+</p>
+
 # astro-ambient-fx
 
 astro-ambient-fx draws seasonal effects over your Astro site and picks them by date: snow in December, hearts
