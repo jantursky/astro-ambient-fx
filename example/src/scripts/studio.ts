@@ -1,5 +1,4 @@
 import { effects as builtIn, palettes, type Effect, type PaletteName, type Rule } from 'astro-ambient-fx'
-import { navigate } from 'astro:transitions/client'
 
 import config from '../../ambient.config'
 import lanterns from '../effects/lanterns'
@@ -131,10 +130,14 @@ function sync() {
   if (code) code.textContent = (names.length ? names : [name]).map((n) => source(ruleFor(n))).join('\n')
 }
 
-/** The component reads the address again after every navigation. */
+/**
+ * The component reads the address again on `astro:page-load`. A real navigation would start a view
+ * transition for every control, and Astro 6 reports the ones that overlap as errors.
+ */
 function show(next: URLSearchParams) {
   const query = next.size ? `?${next.toString().replaceAll('%2C', ',')}` : ''
-  void navigate(`/${query}`, { history: 'replace' })
+  history.replaceState(history.state, '', `/${query}`)
+  document.dispatchEvent(new Event('astro:page-load'))
 }
 
 document.addEventListener('change', (event) => {
